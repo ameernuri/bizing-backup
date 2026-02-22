@@ -250,6 +250,10 @@ export const taxCalculations = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    taxCalculationsBizIdIdUnique: uniqueIndex("tax_calculations_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     taxCalculationsBizStatusCalculatedIdx: index("tax_calculations_biz_status_calculated_idx").on(
       table.bizId,
       table.status,

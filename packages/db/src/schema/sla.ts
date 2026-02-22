@@ -98,11 +98,11 @@ export const slaPolicies = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child references. */
     slaPoliciesBizIdIdUnique: uniqueIndex("sla_policies_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child references. */
 
     /** One slug per tenant. */
     slaPoliciesBizSlugUnique: uniqueIndex("sla_policies_biz_slug_unique").on(
@@ -470,6 +470,10 @@ export const slaCompensationEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    slaCompensationEventsBizIdIdUnique: uniqueIndex("sla_compensation_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     slaCompensationEventsBizBreachStatusIdx: index(
       "sla_compensation_events_biz_breach_status_idx",
     ).on(table.bizId, table.slaBreachEventId, table.status),

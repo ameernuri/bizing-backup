@@ -261,6 +261,10 @@ export const sellablePricingThresholds = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sellablePricingThresholdsBizIdIdUnique: uniqueIndex("sellable_pricing_thresholds_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Threshold evaluator expansion path. */
     sellablePricingThresholdsBizModeSortIdx: index(
       "sellable_pricing_thresholds_biz_mode_sort_idx",
@@ -385,6 +389,10 @@ export const sellablePricingOverrides = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sellablePricingOverridesBizIdIdUnique: uniqueIndex("sellable_pricing_overrides_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Scoped override resolver path. */
     sellablePricingOverridesBizModeScopeEffectiveIdx: index(
       "sellable_pricing_overrides_biz_mode_scope_effective_idx",

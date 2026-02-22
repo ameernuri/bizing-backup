@@ -103,11 +103,11 @@ export const referralLinks = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe click/attribution child FKs. */
     referralLinksBizIdIdUnique: uniqueIndex("referral_links_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe click/attribution child FKs. */
 
     /** Link code must be unique within a tenant. */
     referralLinksBizLinkCodeUnique: uniqueIndex("referral_links_biz_link_code_unique").on(
@@ -286,11 +286,11 @@ export const referralLinkClicks = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe attribution rows. */
     referralLinkClicksBizIdIdUnique: uniqueIndex("referral_link_clicks_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe attribution rows. */
 
     /** Common attribution window query path. */
     referralLinkClicksBizLinkClickedIdx: index("referral_link_clicks_biz_link_clicked_idx").on(
@@ -383,6 +383,10 @@ export const referralAttributions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    referralAttributionsBizIdIdUnique: uniqueIndex("referral_attributions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One attribution per booking conversion target. */
     referralAttributionsBizBookingOrderUnique: uniqueIndex(
       "referral_attributions_biz_booking_order_unique",

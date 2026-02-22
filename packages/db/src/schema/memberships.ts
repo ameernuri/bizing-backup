@@ -41,10 +41,10 @@ export const orgMemberships = pgTable('org_memberships', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
-  orgMembershipsBizIdIdUnique: uniqueIndex('org_memberships_biz_id_id_unique').on(
-    table.bizId,
-    table.id,
-  ),
+    orgMembershipsBizIdIdUnique: uniqueIndex("org_memberships_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   orgMembershipsUnique: uniqueIndex('org_memberships_unique').on(table.bizId, table.userId),
   orgMembershipsBetterAuthUnique: uniqueIndex('org_memberships_better_auth_unique').on(table.bizId, table.betterAuthMemberId),
   orgMembershipsOrgRoleIdx: index('org_memberships_org_role_idx').on(table.bizId, table.role),
@@ -64,6 +64,10 @@ export const orgMembershipLocations = pgTable('org_membership_locations', {
   locationId: idRef('location_id').references(() => locations.id).notNull(),
   createdAt: createdAt,
 }, (table) => ({
+    orgMembershipLocationsBizIdIdUnique: uniqueIndex("org_membership_locations_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   orgMembershipLocationsUnique: uniqueIndex('org_membership_locations_unique').on(table.membershipId, table.locationId),
   orgMembershipLocationsOrgIdx: index('org_membership_locations_org_idx').on(table.bizId, table.locationId),
   orgMembershipLocationsBizMembershipFk: foreignKey({

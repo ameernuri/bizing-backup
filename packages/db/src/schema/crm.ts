@@ -88,11 +88,11 @@ export const crmContacts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references from CRM entities. */
     crmContactsBizIdIdUnique: uniqueIndex("crm_contacts_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references from CRM entities. */
 
     /** One CRM contact card per user in one tenant. */
     crmContactsBizUserUnique: uniqueIndex("crm_contacts_biz_user_unique")
@@ -332,11 +332,11 @@ export const crmPipelines = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe stage/opportunity/lead references. */
     crmPipelinesBizIdIdUnique: uniqueIndex("crm_pipelines_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe stage/opportunity/lead references. */
 
     /** One slug per tenant. */
     crmPipelinesBizSlugUnique: uniqueIndex("crm_pipelines_biz_slug_unique").on(
@@ -549,11 +549,11 @@ export const crmLeads = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe event/opportunity references. */
     crmLeadsBizIdIdUnique: uniqueIndex("crm_leads_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe event/opportunity references. */
 
     /** Source dedupe aid when provider lead refs are available. */
     crmLeadsSourceUnique: uniqueIndex("crm_leads_source_unique")
@@ -703,6 +703,10 @@ export const crmLeadEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    crmLeadEventsBizIdIdUnique: uniqueIndex("crm_lead_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Timeline path per lead. */
     crmLeadEventsBizLeadHappenedIdx: index("crm_lead_events_biz_lead_happened_idx").on(
       table.bizId,
@@ -817,11 +821,11 @@ export const crmOpportunities = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe stage-event/conversation links. */
     crmOpportunitiesBizIdIdUnique: uniqueIndex("crm_opportunities_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe stage-event/conversation links. */
 
     /** Board listing path. */
     crmOpportunitiesBizStageStatusIdx: index(
@@ -973,6 +977,10 @@ export const crmOpportunityStageEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    crmOpportunityStageEventsBizIdIdUnique: uniqueIndex("crm_opportunity_stage_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Opportunity timeline query path. */
     crmOpportunityStageEventsBizOpportunityHappenedIdx: index(
       "crm_opportunity_stage_events_biz_opportunity_happened_idx",
@@ -1083,11 +1091,11 @@ export const crmConversations = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe participant/message references. */
     crmConversationsBizIdIdUnique: uniqueIndex("crm_conversations_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe participant/message references. */
 
     /** External thread dedupe path. */
     crmConversationsExternalThreadUnique: uniqueIndex(
@@ -1227,6 +1235,10 @@ export const crmConversationParticipants = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    crmConversationParticipantsBizIdIdUnique: uniqueIndex("crm_conversation_participants_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /**
      * One active logical participant row per CRM-contact anchor in one conversation.
      *
@@ -1410,6 +1422,10 @@ export const crmConversationMessages = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    crmConversationMessagesBizIdIdUnique: uniqueIndex("crm_conversation_messages_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Message timeline path per conversation. */
     crmConversationMessagesBizConversationOccurredIdx: index(
       "crm_conversation_messages_biz_conversation_occurred_idx",
@@ -1591,6 +1607,10 @@ export const crmMergeCandidates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    crmMergeCandidatesBizIdIdUnique: uniqueIndex("crm_merge_candidates_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One active candidate row per normalized subject pair. */
     crmMergeCandidatesPairUnique: uniqueIndex("crm_merge_candidates_pair_unique")
       .on(
@@ -1716,6 +1736,10 @@ export const crmMergeDecisions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    crmMergeDecisionsBizIdIdUnique: uniqueIndex("crm_merge_decisions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One active decision row per candidate. */
     crmMergeDecisionsCandidateUnique: uniqueIndex(
       "crm_merge_decisions_candidate_unique",
@@ -1838,6 +1862,10 @@ export const crmSubjectRedirects = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    crmSubjectRedirectsBizIdIdUnique: uniqueIndex("crm_subject_redirects_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One active redirect per legacy subject key. */
     crmSubjectRedirectsActiveUnique: uniqueIndex("crm_subject_redirects_active_unique")
       .on(table.bizId, table.subjectType, table.fromSubjectId)

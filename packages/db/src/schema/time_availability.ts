@@ -158,11 +158,11 @@ export const calendars = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe child tables. */
     calendarsBizIdIdUnique: uniqueIndex("calendars_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe child tables. */
 
     /** Helps find active calendars quickly in admin/operator tooling. */
     calendarsBizStatusIdx: index("calendars_biz_status_idx").on(
@@ -329,6 +329,10 @@ export const calendarBindings = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    calendarBindingsBizIdIdUnique: uniqueIndex("calendar_bindings_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /**
      * Composite key for tenant-safe cross-module references.
      *
@@ -336,10 +340,6 @@ export const calendarBindings = pgTable(
      * - other modules (like calendar sharing grants) can reference one binding
      *   with `(biz_id, id)` and keep tenant boundaries enforced by FK.
      */
-    calendarBindingsBizIdIdUnique: uniqueIndex("calendar_bindings_biz_id_id_unique").on(
-      table.bizId,
-      table.id,
-    ),
 
     /**
      * Composite key that includes owner user id.
@@ -1118,6 +1118,10 @@ export const calendarRuleTemplateBindingExclusionDates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    calendarRuleTemplateBindingExclusionDatesBizIdIdUnique: uniqueIndex("calendar_rule_template_binding_exclusion_dates_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One exclusion date per binding/day. */
     calendarRuleTemplateBindingExclusionDatesUnique: uniqueIndex(
       "calendar_rule_template_binding_excl_dates_unique",
@@ -1323,11 +1327,11 @@ export const availabilityRules = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique target for tenant-safe child foreign keys. */
     availabilityRulesBizIdIdUnique: uniqueIndex("availability_rules_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target for tenant-safe child foreign keys. */
 
     /** Common rule-resolution query path. */
     availabilityRulesBizCalendarIdx: index("availability_rules_biz_calendar_idx").on(
@@ -1507,6 +1511,10 @@ export const availabilityRuleExclusionDates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    availabilityRuleExclusionDatesBizIdIdUnique: uniqueIndex("availability_rule_exclusion_dates_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One exclusion date per rule/day. */
     availabilityRuleExclusionDatesUnique: uniqueIndex(
       "availability_rule_exclusion_dates_unique",
@@ -2168,11 +2176,11 @@ export const capacityPools = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe member FKs. */
     capacityPoolsBizIdIdUnique: uniqueIndex("capacity_pools_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe member FKs. */
 
     /** Unique slug per tenant. */
     capacityPoolsBizSlugUnique: uniqueIndex("capacity_pools_biz_slug_unique").on(
@@ -2257,6 +2265,10 @@ export const capacityPoolMembers = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    capacityPoolMembersBizIdIdUnique: uniqueIndex("capacity_pool_members_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common query path for pool expansion. */
     capacityPoolMembersBizPoolIdx: index("capacity_pool_members_biz_pool_idx").on(
       table.bizId,
@@ -3605,11 +3617,11 @@ export const capacityHolds = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe references. */
     capacityHoldsBizIdIdUnique: uniqueIndex("capacity_holds_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe references. */
 
     /** Optional idempotency dedupe guard. */
     capacityHoldsBizRequestKeyUnique: uniqueIndex(
@@ -4018,11 +4030,11 @@ export const capacityHoldEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references. */
     capacityHoldEventsBizIdIdUnique: uniqueIndex("capacity_hold_events_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references. */
 
     /** Main transition timeline path for one hold. */
     capacityHoldEventsBizHoldOccurredIdx: index(
@@ -4130,11 +4142,11 @@ export const calendarRevisions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key used by tenant-safe external references. */
     calendarRevisionsBizIdIdUnique: uniqueIndex("calendar_revisions_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key used by tenant-safe external references. */
 
     /** One revision number per calendar. */
     calendarRevisionsCalendarRevisionUnique: uniqueIndex(
@@ -4602,6 +4614,10 @@ export const availabilityResolutionRuns = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    availabilityResolutionRunsBizIdIdUnique: uniqueIndex("availability_resolution_runs_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common path for replaying/debugging one calendar's decisions. */
     availabilityResolutionRunsBizCalendarResolvedIdx: index(
       "availability_resolution_runs_biz_calendar_resolved_idx",

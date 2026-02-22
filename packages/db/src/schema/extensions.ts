@@ -704,11 +704,11 @@ export const lifecycleEvents = pgTable(
     recordedAt: createdAt,
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe delivery FKs. */
     lifecycleEventsBizIdIdUnique: uniqueIndex("lifecycle_events_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe delivery FKs. */
 
     /** Fast event feed query by topic. */
     lifecycleEventsBizEventOccurredIdx: index("lifecycle_events_biz_event_occurred_idx").on(
@@ -945,6 +945,10 @@ export const lifecycleEventDeliveries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    lifecycleEventDeliveriesBizIdIdUnique: uniqueIndex("lifecycle_event_deliveries_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate delivery rows per (event, subscription) pair. */
     lifecycleEventDeliveriesBizEventSubscriptionUnique: uniqueIndex(
       "lifecycle_event_deliveries_biz_event_subscription_unique",
@@ -1058,11 +1062,11 @@ export const idempotencyKeys = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this idempotency row. */
     idempotencyKeysBizIdIdUnique: uniqueIndex("idempotency_keys_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this idempotency row. */
 
     /** One key per scope inside one tenant. */
     idempotencyKeysBizScopeKeyUnique: uniqueIndex(
@@ -1553,6 +1557,10 @@ export const extensionServiceSyncItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    extensionServiceSyncItemsBizIdIdUnique: uniqueIndex("extension_service_sync_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common detail path for one sync job. */
     extensionServiceSyncItemsBizJobStatusIdx: index(
       "extension_service_sync_items_biz_job_status_idx",
@@ -1643,6 +1651,10 @@ export const extensionWebhookIngressEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    extensionWebhookIngressEventsBizIdIdUnique: uniqueIndex("extension_webhook_ingress_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One provider event id per connection. */
     extensionWebhookIngressEventsConnectionEventUnique: uniqueIndex(
       "extension_webhook_ingress_events_connection_event_unique",
@@ -1755,6 +1767,10 @@ export const extensionApiCallRuns = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    extensionApiCallRunsBizIdIdUnique: uniqueIndex("extension_api_call_runs_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Optional dedupe key for idempotent outbound API operations. */
     extensionApiCallRunsBizIdempotencyUnique: uniqueIndex(
       "extension_api_call_runs_biz_idempotency_unique",
@@ -1987,6 +2003,10 @@ export const customFieldDefinitionOptions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    customFieldDefinitionOptionsBizIdIdUnique: uniqueIndex("custom_field_definition_options_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate option key for same definition. */
     customFieldDefinitionOptionsUnique: uniqueIndex(
       "custom_field_definition_options_unique",
@@ -2088,6 +2108,10 @@ export const customFieldValues = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    customFieldValuesBizIdIdUnique: uniqueIndex("custom_field_values_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One current value row per (target, field) inside one tenant. */
     customFieldValuesTargetFieldUnique: uniqueIndex(
       "custom_field_values_target_field_unique",

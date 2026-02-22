@@ -112,6 +112,10 @@ export const sessionInteractionEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sessionInteractionEventsBizIdIdUnique: uniqueIndex("session_interaction_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Session timeline path. */
     sessionInteractionEventsBizSourceOccurredIdx: index(
       "session_interaction_events_biz_source_occurred_idx",
@@ -326,6 +330,10 @@ export const sessionInteractionAggregates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sessionInteractionAggregatesBizIdIdUnique: uniqueIndex("session_interaction_aggregates_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /**
      * Prevent duplicate aggregate rows for same bucket slice.
      *

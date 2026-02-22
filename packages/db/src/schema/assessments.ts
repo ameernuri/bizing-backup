@@ -202,6 +202,10 @@ export const assessmentItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    assessmentItemsBizIdIdUnique: uniqueIndex("assessment_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Composite key used by response table integrity checks. */
     assessmentItemsBizIdIdTemplateUnique: uniqueIndex(
       "assessment_items_biz_id_id_template_unique",
@@ -339,6 +343,10 @@ export const assessmentAttempts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    assessmentAttemptsBizIdIdUnique: uniqueIndex("assessment_attempts_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Composite key used by response/result/grade child tables. */
     assessmentAttemptsBizIdIdTemplateUnique: uniqueIndex(
       "assessment_attempts_biz_id_id_template_unique",
@@ -657,6 +665,10 @@ export const assessmentResults = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    assessmentResultsBizIdIdUnique: uniqueIndex("assessment_results_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One active result snapshot per attempt. */
     assessmentResultsAttemptUnique: uniqueIndex("assessment_results_attempt_unique").on(
       table.assessmentAttemptId,
@@ -791,6 +803,10 @@ export const gradingEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    gradingEventsBizIdIdUnique: uniqueIndex("grading_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Attempt timeline query path. */
     gradingEventsBizAttemptHappenedIdx: index("grading_events_biz_attempt_happened_idx").on(
       table.bizId,

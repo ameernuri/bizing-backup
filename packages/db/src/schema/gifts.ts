@@ -141,11 +141,11 @@ export const giftInstruments = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe child FKs. */
     giftInstrumentsBizIdIdUnique: uniqueIndex("gift_instruments_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe child FKs. */
 
     /** One code per tenant. */
     giftInstrumentsBizCodeUnique: uniqueIndex("gift_instruments_biz_code_unique").on(
@@ -356,11 +356,11 @@ export const giftRedemptions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this redemption row. */
     giftRedemptionsBizIdIdUnique: uniqueIndex("gift_redemptions_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this redemption row. */
 
     giftRedemptionsBizIdempotencyUnique: uniqueIndex(
       "gift_redemptions_biz_idempotency_unique",
@@ -514,11 +514,11 @@ export const giftTransfers = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this transfer row. */
     giftTransfersBizIdIdUnique: uniqueIndex("gift_transfers_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this transfer row. */
 
     giftTransfersBizGiftTransferredIdx: index("gift_transfers_biz_gift_transferred_idx").on(
       table.bizId,

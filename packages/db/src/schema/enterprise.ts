@@ -1383,6 +1383,10 @@ export const factEnterpriseRevenueDaily = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factEnterpriseRevenueDailyBizIdIdUnique: uniqueIndex("fact_enterprise_revenue_daily_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     factEnterpriseRevenueDailySliceUnique: uniqueIndex(
       "fact_enterprise_revenue_daily_slice_unique",
     ).on(table.bizId, table.memberBizId, table.factDate, table.currency),
@@ -1431,6 +1435,10 @@ export const factEnterpriseUtilizationDaily = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factEnterpriseUtilizationDailyBizIdIdUnique: uniqueIndex("fact_enterprise_utilization_daily_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     factEnterpriseUtilizationDailySliceUnique: uniqueIndex(
       "fact_enterprise_utilization_daily_slice_unique",
     ).on(table.bizId, table.memberBizId, table.factDate),
@@ -1479,6 +1487,10 @@ export const factEnterpriseComplianceDaily = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factEnterpriseComplianceDailyBizIdIdUnique: uniqueIndex("fact_enterprise_compliance_daily_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     factEnterpriseComplianceDailySliceUnique: uniqueIndex(
       "fact_enterprise_compliance_daily_slice_unique",
     ).on(table.bizId, table.memberBizId, table.factDate),

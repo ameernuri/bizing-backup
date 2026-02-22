@@ -235,11 +235,11 @@ export const services = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique target for tenant-safe composite foreign keys. */
     servicesBizIdIdUnique: uniqueIndex("services_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target for tenant-safe composite foreign keys. */
     servicesOrgSlugUnique: uniqueIndex("services_org_slug_unique").on(
       table.bizId,
       table.slug,

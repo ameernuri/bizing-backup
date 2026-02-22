@@ -1408,6 +1408,10 @@ export const bizCredentialRequestItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    bizCredentialRequestItemsBizIdIdUnique: uniqueIndex("biz_credential_request_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Main expansion path for one request's requirement set. */
     bizCredentialRequestItemsBizRequestIdx: index(
       "biz_credential_request_items_biz_request_idx",

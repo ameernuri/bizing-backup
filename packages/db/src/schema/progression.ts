@@ -81,11 +81,11 @@ export const requirementSets = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child references. */
     requirementSetsBizIdIdUnique: uniqueIndex("requirement_sets_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child references. */
 
     /** One slug per tenant. */
     requirementSetsBizSlugUnique: uniqueIndex("requirement_sets_biz_slug_unique").on(
@@ -206,11 +206,11 @@ export const requirementNodes = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe node foreign keys. */
     requirementNodesBizIdIdUnique: uniqueIndex("requirement_nodes_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe node foreign keys. */
 
     /** Composite key for tenant-safe edge/evidence joins. */
     requirementNodesBizSetIdIdUnique: uniqueIndex(
@@ -324,6 +324,10 @@ export const requirementEdges = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    requirementEdgesBizIdIdUnique: uniqueIndex("requirement_edges_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate edge rows in one set. */
     requirementEdgesSetEdgeUnique: uniqueIndex("requirement_edges_set_edge_unique")
       .on(table.requirementSetId, table.fromNodeId, table.toNodeId, table.edgeType)
@@ -613,6 +617,10 @@ export const requirementEvidenceLinks = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    requirementEvidenceLinksBizIdIdUnique: uniqueIndex("requirement_evidence_links_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Parent evaluation evidence timeline path. */
     requirementEvidenceLinksBizEvaluationIdx: index(
       "requirement_evidence_links_biz_evaluation_idx",

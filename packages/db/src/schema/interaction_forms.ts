@@ -652,6 +652,10 @@ export const interactionSubmissionArtifacts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    interactionSubmissionArtifactsBizIdIdUnique: uniqueIndex("interaction_submission_artifacts_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common artifact listing path for one submission. */
     interactionSubmissionArtifactsBizSubmissionIdx: index(
       "interaction_submission_artifacts_biz_submission_idx",
@@ -747,6 +751,10 @@ export const interactionSubmissionSignatures = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    interactionSubmissionSignaturesBizIdIdUnique: uniqueIndex("interaction_submission_signatures_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common signature timeline lookup path per submission. */
     interactionSubmissionSignaturesBizSubmissionIdx: index(
       "interaction_submission_signatures_biz_submission_idx",
@@ -1171,6 +1179,10 @@ export const requirementListAssignmentItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    requirementListAssignmentItemsBizIdIdUnique: uniqueIndex("requirement_list_assignment_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One runtime item row per assignment+template-item pair. */
     requirementListAssignmentItemsUnique: uniqueIndex(
       "requirement_list_assignment_items_unique",

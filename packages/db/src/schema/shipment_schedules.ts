@@ -142,11 +142,11 @@ export const shipmentSchedules = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe run item references. */
     shipmentSchedulesBizIdIdUnique: uniqueIndex("shipment_schedules_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe run item references. */
 
     /** Unique slug per tenant. */
     shipmentSchedulesBizSlugUnique: uniqueIndex("shipment_schedules_biz_slug_unique").on(
@@ -426,6 +426,10 @@ export const shipmentGeneratedItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    shipmentGeneratedItemsBizIdIdUnique: uniqueIndex("shipment_generated_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One generated row per run+occurrence is expected. */
     shipmentGeneratedItemsRunOccurrenceUnique: uniqueIndex(
       "shipment_generated_items_run_occurrence_unique",

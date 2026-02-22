@@ -1,9 +1,9 @@
 /**
  * Canonical booking domain barrel.
  *
- * This is the single source of truth for modern booking architecture modules.
- * Keeping this barrel explicit avoids accidental exports from legacy/experimental
- * files that still exist in `schema/` for reference during v0 design work.
+ * This is the single source of truth for booking architecture modules.
+ * Keeping this barrel explicit makes the public schema contract intentional,
+ * stable, and easy to extend without introducing parallel table families.
  */
 export * from "./offers";
 export * from "./supply";

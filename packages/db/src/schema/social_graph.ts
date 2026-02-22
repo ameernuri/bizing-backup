@@ -1157,6 +1157,10 @@ export const graphIdentityNotificationEndpoints = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    graphIdentityNotificationEndpointsBizIdIdUnique: uniqueIndex("graph_identity_notification_endpoints_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Composite key for owner-safe delivery foreign keys. */
     graphIdentityNotificationEndpointsOwnerIdUnique: uniqueIndex(
       "graph_identity_notification_endpoints_owner_id_unique",
@@ -1266,11 +1270,11 @@ export const graphSubjectEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe event delivery FKs. */
     graphSubjectEventsBizIdIdUnique: uniqueIndex("graph_subject_events_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe event delivery FKs. */
 
     graphSubjectEventsSubjectHappenedIdx: index(
       "graph_subject_events_subject_happened_idx",
@@ -1389,6 +1393,10 @@ export const graphSubjectEventDeliveries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    graphSubjectEventDeliveriesBizIdIdUnique: uniqueIndex("graph_subject_event_deliveries_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Dedupe key for one event+subscription+channel route. */
     graphSubjectEventDeliveriesUnique: uniqueIndex(
       "graph_subject_event_deliveries_unique",

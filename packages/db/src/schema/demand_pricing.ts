@@ -330,6 +330,10 @@ export const demandSignalObservations = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    demandSignalObservationsBizIdIdUnique: uniqueIndex("demand_signal_observations_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Unique observation key per definition and window. */
     demandSignalObservationsDefinitionWindowUnique: uniqueIndex(
       "demand_signal_observations_definition_window_unique",
@@ -709,6 +713,10 @@ export const demandPricingPolicySignals = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    demandPricingPolicySignalsBizIdIdUnique: uniqueIndex("demand_pricing_policy_signals_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One row per policy+signal pair. */
     demandPricingPolicySignalsUnique: uniqueIndex(
       "demand_pricing_policy_signals_unique",

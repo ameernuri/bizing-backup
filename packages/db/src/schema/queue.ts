@@ -94,11 +94,11 @@ export const queues = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child FKs. */
     queuesBizIdIdUnique: uniqueIndex("queues_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child FKs. */
 
     /** Unique queue identity per tenant. */
     queuesBizSlugUnique: uniqueIndex("queues_biz_slug_unique").on(
@@ -235,11 +235,11 @@ export const queueEntries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child FKs. */
     queueEntriesBizIdIdUnique: uniqueIndex("queue_entries_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child FKs. */
     /** Composite unique key with queue for strict ticket linkage checks. */
     queueEntriesBizIdIdQueueIdUnique: uniqueIndex(
       "queue_entries_biz_id_id_queue_id_unique",
@@ -389,6 +389,10 @@ export const queueTickets = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    queueTicketsBizIdIdUnique: uniqueIndex("queue_tickets_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Unique number per queue is required for kiosk safety. */
     queueTicketsQueueNumberUnique: uniqueIndex("queue_tickets_queue_number_unique").on(
       table.bizId,
@@ -478,6 +482,10 @@ export const queueEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    queueEventsBizIdIdUnique: uniqueIndex("queue_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Timeline query path for one entry. */
     queueEventsBizQueueEntryIdx: index("queue_events_biz_queue_entry_idx").on(
       table.bizId,
@@ -546,6 +554,10 @@ export const serviceTimeObservations = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    serviceTimeObservationsBizIdIdUnique: uniqueIndex("service_time_observations_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Query path for model training batches. */
     serviceTimeObservationsBizQueueStartedIdx: index(
       "service_time_observations_biz_queue_started_idx",
@@ -636,6 +648,10 @@ export const waitTimePredictions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    waitTimePredictionsBizIdIdUnique: uniqueIndex("wait_time_predictions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common dashboard chart query path. */
     waitTimePredictionsBizQueueGeneratedIdx: index(
       "wait_time_predictions_biz_queue_generated_idx",

@@ -148,6 +148,10 @@ export const resourceCapabilityAssignments = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    resourceCapabilityAssignmentsBizIdIdUnique: uniqueIndex("resource_capability_assignments_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate active assignment rows. */
     resourceCapabilityAssignmentsUnique: uniqueIndex(
       "resource_capability_assignments_unique",
@@ -241,6 +245,10 @@ export const resourceUsageCounters = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    resourceUsageCountersBizIdIdUnique: uniqueIndex("resource_usage_counters_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Ensures one row per resource+counter key. */
     resourceUsageCountersUnique: uniqueIndex("resource_usage_counters_unique").on(
       table.resourceId,
@@ -508,6 +516,10 @@ export const resourceMaintenanceWorkOrders = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    resourceMaintenanceWorkOrdersBizIdIdUnique: uniqueIndex("resource_maintenance_work_orders_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common query path for open work in one tenant. */
     resourceMaintenanceWorkOrdersBizStatusIdx: index(
       "resource_maintenance_work_orders_biz_status_idx",
@@ -642,6 +654,10 @@ export const resourceConditionReports = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    resourceConditionReportsBizIdIdUnique: uniqueIndex("resource_condition_reports_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common query path for per-resource condition timelines. */
     resourceConditionReportsBizResourceIdx: index(
       "resource_condition_reports_biz_resource_idx",

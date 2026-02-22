@@ -101,11 +101,11 @@ export const stripeAccounts = pgTable('stripe_accounts', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
+    stripeAccountsBizIdIdUnique: uniqueIndex("stripe_accounts_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   /** Composite key for tenant-safe FKs from other Stripe mirrors. */
-  stripeAccountsBizIdIdUnique: uniqueIndex('stripe_accounts_biz_id_id_unique').on(
-    table.bizId,
-    table.id,
-  ),
   /** One Stripe mirror row per processor-account routing row. */
   stripeAccountsBizProcessorAccountUnique: uniqueIndex(
     'stripe_accounts_biz_processor_account_unique',
@@ -203,10 +203,10 @@ export const stripeCustomers = pgTable('stripe_customers', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
-  stripeCustomersBizIdIdUnique: uniqueIndex('stripe_customers_biz_id_id_unique').on(
-    table.bizId,
-    table.id,
-  ),
+    stripeCustomersBizIdIdUnique: uniqueIndex("stripe_customers_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripeCustomersStripeIdUnique: uniqueIndex('stripe_customers_stripe_id_unique').on(table.stripeCustomerId),
   stripeCustomersBizAccountUserUnique: uniqueIndex('stripe_customers_biz_account_user_unique')
     .on(table.bizId, table.stripeAccountRefId, table.userId)
@@ -265,6 +265,10 @@ export const stripePaymentMethods = pgTable('stripe_payment_methods', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
+    stripePaymentMethodsBizIdIdUnique: uniqueIndex("stripe_payment_methods_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripePaymentMethodsStripeIdUnique: uniqueIndex('stripe_payment_methods_stripe_id_unique').on(table.stripePaymentMethodId),
   stripePaymentMethodsOrgCustomerIdx: index('stripe_payment_methods_org_customer_idx').on(table.bizId, table.stripeCustomerRefId),
   stripePaymentMethodsFingerprintIdx: index('stripe_payment_methods_fingerprint_idx').on(table.fingerprint),
@@ -307,6 +311,10 @@ export const stripeSetupIntents = pgTable('stripe_setup_intents', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
+    stripeSetupIntentsBizIdIdUnique: uniqueIndex("stripe_setup_intents_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripeSetupIntentsStripeIdUnique: uniqueIndex('stripe_setup_intents_stripe_id_unique').on(table.stripeSetupIntentId),
   stripeSetupIntentsOrgStatusIdx: index('stripe_setup_intents_org_status_idx').on(table.bizId, table.status),
 }))
@@ -350,6 +358,10 @@ export const stripeCheckoutSessions = pgTable('stripe_checkout_sessions', {
   createdAt: createdAt,
   updatedAt: updatedAt,
 }, (table) => ({
+    stripeCheckoutSessionsBizIdIdUnique: uniqueIndex("stripe_checkout_sessions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripeCheckoutSessionsStripeIdUnique: uniqueIndex('stripe_checkout_sessions_stripe_id_unique').on(table.stripeCheckoutSessionId),
   stripeCheckoutSessionsOrgStatusIdx: index('stripe_checkout_sessions_org_status_idx').on(table.bizId, table.status, table.paymentStatus),
   stripeCheckoutSessionsBizAccountIdx: index('stripe_checkout_sessions_biz_account_idx').on(
@@ -404,6 +416,10 @@ export const stripeInvoices = pgTable('stripe_invoices', {
   createdAt: createdAt,
   updatedAt: updatedAt,
 }, (table) => ({
+    stripeInvoicesBizIdIdUnique: uniqueIndex("stripe_invoices_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripeInvoicesStripeIdUnique: uniqueIndex('stripe_invoices_stripe_id_unique').on(table.stripeInvoiceId),
   stripeInvoicesOrgStatusIdx: index('stripe_invoices_org_status_idx').on(table.bizId, table.status),
   stripeInvoicesBizAccountIdx: index('stripe_invoices_biz_account_idx').on(
@@ -461,6 +477,10 @@ export const stripeWebhookEvents = pgTable('stripe_webhook_events', {
   createdAt: createdAt,
   updatedAt: updatedAt,
 }, (table) => ({
+    stripeWebhookEventsBizIdIdUnique: uniqueIndex("stripe_webhook_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripeWebhookEventsStripeIdUnique: uniqueIndex('stripe_webhook_events_stripe_id_unique').on(table.stripeEventId),
   stripeWebhookEventsStatusIdx: index('stripe_webhook_events_status_idx').on(table.processingStatus, table.createdAt),
   stripeWebhookEventsTypeIdx: index('stripe_webhook_events_type_idx').on(table.eventType),
@@ -508,6 +528,10 @@ export const stripePayouts = pgTable('stripe_payouts', {
   createdAt: createdAt,
   updatedAt: updatedAt,
 }, (table) => ({
+    stripePayoutsBizIdIdUnique: uniqueIndex("stripe_payouts_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripePayoutsStripeIdUnique: uniqueIndex('stripe_payouts_stripe_id_unique').on(table.stripePayoutId),
   stripePayoutsOrgStatusIdx: index('stripe_payouts_org_status_idx').on(table.bizId, table.status),
   stripePayoutsBizAccountIdx: index('stripe_payouts_biz_account_idx').on(
@@ -562,6 +586,10 @@ export const stripeTransfers = pgTable('stripe_transfers', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
+    stripeTransfersBizIdIdUnique: uniqueIndex("stripe_transfers_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
   stripeTransfersStripeIdUnique: uniqueIndex('stripe_transfers_stripe_id_unique').on(table.stripeTransferId),
   stripeTransfersOrgStatusIdx: index('stripe_transfers_org_status_idx').on(table.bizId, table.status),
   stripeTransfersBizDestinationAccountIdx: index(

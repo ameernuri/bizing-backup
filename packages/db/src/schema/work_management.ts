@@ -142,11 +142,11 @@ export const workTemplates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe downstream references. */
     workTemplatesBizIdIdUnique: uniqueIndex("work_templates_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe downstream references. */
 
     /** One immutable version per slug/version tuple. */
     workTemplatesBizSlugVersionUnique: uniqueIndex(
@@ -271,11 +271,11 @@ export const workTemplateSteps = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this template-step row. */
     workTemplateStepsBizIdIdUnique: uniqueIndex("work_template_steps_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this template-step row. */
 
     /** One step key per template. */
     workTemplateStepsUnique: uniqueIndex("work_template_steps_unique").on(
@@ -398,11 +398,11 @@ export const workRuns = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child references. */
     workRunsBizIdIdUnique: uniqueIndex("work_runs_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child references. */
 
     /** Common operational queue path. */
     workRunsBizStatusDuePriorityIdx: index("work_runs_biz_status_due_priority_idx").on(
@@ -528,11 +528,11 @@ export const workRunSteps = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this run-step row. */
     workRunStepsBizIdIdUnique: uniqueIndex("work_run_steps_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this run-step row. */
 
     /** One runtime row per template step in each run. */
     workRunStepsUnique: uniqueIndex("work_run_steps_unique").on(
@@ -673,11 +673,11 @@ export const workEntries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this work-entry row. */
     workEntriesBizIdIdUnique: uniqueIndex("work_entries_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this work-entry row. */
 
     /** Common run timeline query path. */
     workEntriesBizRunOccurredIdx: index("work_entries_biz_run_occurred_idx").on(
@@ -830,11 +830,11 @@ export const workTimeSegments = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this time-segment row. */
     workTimeSegmentsBizIdIdUnique: uniqueIndex("work_time_segments_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this time-segment row. */
 
     /** Common payroll extraction path. */
     workTimeSegmentsBizUserClockInIdx: index("work_time_segments_biz_user_clock_in_idx").on(
@@ -1056,6 +1056,10 @@ export const workArtifacts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    workArtifactsBizIdIdUnique: uniqueIndex("work_artifacts_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common run evidence timeline path. */
     workArtifactsBizRunCapturedIdx: index("work_artifacts_biz_run_captured_idx").on(
       table.bizId,
@@ -1168,6 +1172,10 @@ export const workApprovals = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    workApprovalsBizIdIdUnique: uniqueIndex("work_approvals_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common workflow queue path. */
     workApprovalsBizDecisionDueIdx: index("work_approvals_biz_decision_due_idx").on(
       table.bizId,

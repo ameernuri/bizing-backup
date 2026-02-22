@@ -254,11 +254,11 @@ export const sellableVariants = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe selection references. */
     sellableVariantsBizIdIdUnique: uniqueIndex("sellable_variants_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe selection references. */
 
     /** Composite key used by selection-table consistency FKs. */
     sellableVariantsBizIdIdBaseUnique: uniqueIndex(
@@ -377,6 +377,10 @@ export const sellableVariantSelections = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sellableVariantSelectionsBizIdIdUnique: uniqueIndex("sellable_variant_selections_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One selection per variant+dimension. */
     sellableVariantSelectionsVariantDimensionUnique: uniqueIndex(
       "sellable_variant_selections_variant_dimension_unique",

@@ -64,11 +64,11 @@ export const reviewQueues = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe queue-item FKs. */
     reviewQueuesBizIdIdUnique: uniqueIndex("review_queues_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe queue-item FKs. */
 
     /** Unique slug per tenant. */
     reviewQueuesBizSlugUnique: uniqueIndex("review_queues_biz_slug_unique").on(
@@ -377,11 +377,11 @@ export const workflowSteps = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by decision table. */
     workflowStepsBizIdIdUnique: uniqueIndex("workflow_steps_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by decision table. */
 
     /** Prevent duplicate step keys in one instance. */
     workflowStepsInstanceStepKeyUnique: uniqueIndex(
@@ -458,6 +458,10 @@ export const workflowDecisions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    workflowDecisionsBizIdIdUnique: uniqueIndex("workflow_decisions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common instance decision timeline path. */
     workflowDecisionsBizInstanceDecidedIdx: index(
       "workflow_decisions_biz_instance_decided_idx",
@@ -545,6 +549,10 @@ export const asyncDeliverables = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    asyncDeliverablesBizIdIdUnique: uniqueIndex("async_deliverables_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common operations queue path. */
     asyncDeliverablesBizStatusRequestedIdx: index(
       "async_deliverables_biz_status_requested_idx",

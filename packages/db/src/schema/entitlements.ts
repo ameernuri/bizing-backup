@@ -101,11 +101,11 @@ export const membershipPlans = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique target for tenant-safe membership FKs. */
     membershipPlansBizIdIdUnique: uniqueIndex("membership_plans_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target for tenant-safe membership FKs. */
 
     /** Unique slug per tenant. */
     membershipPlansBizSlugUnique: uniqueIndex("membership_plans_biz_slug_unique").on(
@@ -211,11 +211,11 @@ export const memberships = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique target used by wallet/grant rows. */
     membershipsBizIdIdUnique: uniqueIndex("memberships_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target used by wallet/grant rows. */
 
     /** One active membership per user per plan can be enforced at DB level. */
     membershipsActivePerUserPlanUnique: uniqueIndex(
@@ -413,11 +413,11 @@ export const entitlementGrants = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique target for rollover/ledger references. */
     entitlementGrantsBizIdIdUnique: uniqueIndex("entitlement_grants_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target for rollover/ledger references. */
 
     /** Query path for wallet grant timeline. */
     entitlementGrantsBizWalletValidIdx: index("entitlement_grants_biz_wallet_valid_idx").on(
@@ -617,6 +617,10 @@ export const entitlementLedgerEntries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    entitlementLedgerEntriesBizIdIdUnique: uniqueIndex("entitlement_ledger_entries_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Query path for wallet statement rendering. */
     entitlementLedgerEntriesBizWalletOccurredIdx: index(
       "entitlement_ledger_entries_biz_wallet_occurred_idx",
@@ -726,6 +730,10 @@ export const rolloverRuns = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    rolloverRunsBizIdIdUnique: uniqueIndex("rollover_runs_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Query path for rollover monitor dashboards. */
     rolloverRunsBizStatusRunIdx: index("rollover_runs_biz_status_run_idx").on(
       table.bizId,

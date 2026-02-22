@@ -113,11 +113,11 @@ export const installmentPlans = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe schedule/attempt references. */
     installmentPlansBizIdIdUnique: uniqueIndex("installment_plans_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe schedule/attempt references. */
 
     /** One version row per invoice/version tuple. */
     installmentPlansInvoiceVersionUnique: uniqueIndex(

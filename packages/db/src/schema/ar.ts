@@ -300,6 +300,10 @@ export const invoiceEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    invoiceEventsBizIdIdUnique: uniqueIndex("invoice_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     invoiceEventsBizInvoiceHappenedIdx: index("invoice_events_biz_invoice_happened_idx").on(
       table.bizId,
       table.arInvoiceId,

@@ -127,11 +127,11 @@ export const payerAuthorizations = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe eligibility child rows. */
     payerAuthorizationsBizIdIdUnique: uniqueIndex("payer_authorizations_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe eligibility child rows. */
 
     /** External authorization ref should be unique when present. */
     payerAuthorizationsExternalRefUnique: uniqueIndex(
@@ -339,6 +339,10 @@ export const eligibilitySnapshots = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    eligibilitySnapshotsBizIdIdUnique: uniqueIndex("eligibility_snapshots_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Main lookup path for repeat checks and staleness checks. */
     eligibilitySnapshotsBizMemberEvaluatedIdx: index(
       "eligibility_snapshots_biz_member_evaluated_idx",

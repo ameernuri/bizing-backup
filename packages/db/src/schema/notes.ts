@@ -117,11 +117,11 @@ export const notes = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child revision/override FKs. */
     notesBizIdIdUnique: uniqueIndex("notes_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child revision/override FKs. */
 
     /** Common retrieval path by target. */
     notesBizTargetIdx: index("notes_biz_target_idx").on(
@@ -348,6 +348,10 @@ export const noteRevisions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    noteRevisionsBizIdIdUnique: uniqueIndex("note_revisions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One row per revision number per note. */
     noteRevisionsUnique: uniqueIndex("note_revisions_unique").on(
       table.noteId,
@@ -419,6 +423,10 @@ export const noteAccessOverrides = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    noteAccessOverridesBizIdIdUnique: uniqueIndex("note_access_overrides_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One active override per note-user pair. */
     noteAccessOverridesUnique: uniqueIndex("note_access_overrides_unique").on(
       table.noteId,

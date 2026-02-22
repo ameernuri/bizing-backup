@@ -522,11 +522,11 @@ export const bookingOrders = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child FKs. */
     bookingOrdersBizIdIdUnique: uniqueIndex("booking_orders_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child FKs. */
 
     /** Common list path for operations dashboards. */
     bookingOrdersBizStatusIdx: index("booking_orders_biz_status_idx").on(
@@ -835,11 +835,11 @@ export const fulfillmentUnits = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique target for tenant-safe dependency/assignment FKs. */
     fulfillmentUnitsBizIdIdUnique: uniqueIndex("fulfillment_units_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target for tenant-safe dependency/assignment FKs. */
 
     /** Common operational view path for one order. */
     fulfillmentUnitsBizOrderIdx: index("fulfillment_units_biz_order_idx").on(
@@ -1144,6 +1144,10 @@ export const fulfillmentDependencies = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    fulfillmentDependenciesBizIdIdUnique: uniqueIndex("fulfillment_dependencies_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate identical edges. */
     fulfillmentDependenciesUnique: uniqueIndex("fulfillment_dependencies_unique").on(
       table.predecessorUnitId,
@@ -1582,6 +1586,10 @@ export const fulfillmentCheckpoints = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    fulfillmentCheckpointsBizIdIdUnique: uniqueIndex("fulfillment_checkpoints_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevents duplicate sequence rows for same checkpoint type in one unit. */
     fulfillmentCheckpointsUnique: uniqueIndex("fulfillment_checkpoints_unique").on(
       table.fulfillmentUnitId,

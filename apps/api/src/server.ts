@@ -14,6 +14,14 @@ import { getCachedMindMap, searchMindDynamic, getMindStructure, listAllFiles, ex
 import { semanticSearch, buildAndCacheEmbeddings, getEmbeddingStats, isEmbeddingsReady, testProviders } from './services/mind-embeddings.js'
 import { searchKnowledgeBase, getKnowledgeEntry, getEntriesByType, getKnowledgeStats } from './services/mind-knowledge.js'
 import { getFileCatalog, searchCatalog, getCatalogStats } from './services/mind-catalog.js'
+import {
+  executePseudoApiRequest,
+  getSchemaCatalog,
+  resolveTableName,
+  runScenarios,
+  serializeCatalog,
+  translateNaturalLanguageRequest,
+} from './agent-contract/index.js'
 
 const { db, bookingOrders, offers, users } = dbPackage
 
@@ -347,6 +355,166 @@ app.get('/api/v1/schema/graph', (c) => {
     const message = error instanceof Error ? error.message : String(error)
     log(`Failed to build schema graph: ${message}`)
     return c.json({ error: 'Failed to build schema graph', message }, 500)
+  }
+})
+
+// ============================================
+// Agent Contract Routes (Pre-REST Schema Testing)
+// ============================================
+
+app.get('/api/v1/agent/schema', (c) => {
+  try {
+    const catalog = getSchemaCatalog()
+    const tableQuery = c.req.query('table')
+
+    if (!tableQuery) {
+      return c.json({
+        success: true,
+        catalog: serializeCatalog(catalog),
+      })
+    }
+
+    const resolved = resolveTableName(tableQuery, catalog) ?? tableQuery
+    const table = catalog.tables.get(resolved)
+    if (!table) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'TABLE_NOT_FOUND',
+            message: `Unknown table alias/name: ${tableQuery}`,
+          },
+        },
+        404,
+      )
+    }
+
+    return c.json({
+      success: true,
+      catalog: {
+        generatedAt: catalog.generatedAt,
+        summary: {
+          tableCount: 1,
+          columnCount: table.columns.length,
+        },
+        table: {
+          name: table.name,
+          hasBizId: table.hasBizId,
+          primaryKeys: table.primaryKeys,
+          columns: table.columns,
+        },
+      },
+    })
+  } catch (error) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'AGENT_SCHEMA_ERROR',
+          message: error instanceof Error ? error.message : 'Failed to fetch schema catalog',
+        },
+      },
+      500,
+    )
+  }
+})
+
+app.post('/api/v1/agent/translate', async (c) => {
+  try {
+    const body = await c.req.json()
+    const result = translateNaturalLanguageRequest(body)
+    return c.json(result, result.success ? 200 : 400)
+  } catch (error) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'INVALID_JSON',
+          message: error instanceof Error ? error.message : 'Invalid request payload',
+        },
+      },
+      400,
+    )
+  }
+})
+
+app.post('/api/v1/agent/execute', async (c) => {
+  try {
+    const body = await c.req.json()
+    const result = await executePseudoApiRequest(body)
+    return c.json(result, result.success ? 200 : 400)
+  } catch (error) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'AGENT_EXECUTE_ERROR',
+          message: error instanceof Error ? error.message : 'Failed to execute pseudo request',
+        },
+      },
+      500,
+    )
+  }
+})
+
+app.post('/api/v1/agent/simulate', async (c) => {
+  try {
+    const body = (await c.req.json()) as Record<string, unknown>
+    const translation = translateNaturalLanguageRequest({
+      ...body,
+      dryRun: true,
+    })
+
+    if (!translation.success || !translation.pseudoRequest) {
+      return c.json(
+        {
+          success: false,
+          translation,
+        },
+        400,
+      )
+    }
+
+    const execution = await executePseudoApiRequest({
+      ...translation.pseudoRequest,
+      dryRun: true,
+    })
+
+    return c.json({
+      success: execution.success,
+      translation,
+      execution,
+    })
+  } catch (error) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'AGENT_SIMULATE_ERROR',
+          message: error instanceof Error ? error.message : 'Failed to simulate request',
+        },
+      },
+      500,
+    )
+  }
+})
+
+app.post('/api/v1/agent/scenarios/run', async (c) => {
+  try {
+    const body = await c.req.json()
+    const result = await runScenarios(body)
+    return c.json(result, result.success ? 200 : 207)
+  } catch (error) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: 'AGENT_SCENARIO_RUN_ERROR',
+          message: error instanceof Error ? error.message : 'Failed to run scenarios',
+        },
+      },
+      400,
+    )
   }
 })
 

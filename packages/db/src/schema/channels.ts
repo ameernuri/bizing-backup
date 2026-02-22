@@ -75,11 +75,11 @@ export const channelAccounts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child tables. */
     channelAccountsBizIdIdUnique: uniqueIndex("channel_accounts_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child tables. */
 
     /** Prevent duplicate provider account refs in one tenant when available. */
     channelAccountsProviderAccountUnique: uniqueIndex(
@@ -145,6 +145,10 @@ export const channelSyncStates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    channelSyncStatesBizIdIdUnique: uniqueIndex("channel_sync_states_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One state row per account+type+direction. */
     channelSyncStatesUnique: uniqueIndex("channel_sync_states_unique").on(
       table.channelAccountId,
@@ -402,11 +406,11 @@ export const channelSyncJobs = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe sync item rows. */
     channelSyncJobsBizIdIdUnique: uniqueIndex("channel_sync_jobs_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe sync item rows. */
 
     /** Common queue monitor path. */
     channelSyncJobsBizStatusRequestedIdx: index(
@@ -486,6 +490,10 @@ export const channelSyncItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    channelSyncItemsBizIdIdUnique: uniqueIndex("channel_sync_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common job detail path. */
     channelSyncItemsBizJobStatusIdx: index("channel_sync_items_biz_job_status_idx").on(
       table.bizId,
@@ -562,6 +570,10 @@ export const channelWebhookEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    channelWebhookEventsBizIdIdUnique: uniqueIndex("channel_webhook_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Ensure provider event id is unique per account. */
     channelWebhookEventsAccountExternalUnique: uniqueIndex(
       "channel_webhook_events_account_external_unique",

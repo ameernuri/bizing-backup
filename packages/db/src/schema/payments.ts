@@ -233,11 +233,11 @@ export const paymentMethods = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe tender allocations. */
     paymentMethodsBizIdIdUnique: uniqueIndex("payment_methods_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe tender allocations. */
 
     /** Avoid duplicate provider refs in one tenant namespace. */
     paymentMethodsBizProviderRefUnique: uniqueIndex(
@@ -365,11 +365,11 @@ export const paymentIntents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child transaction/tender FKs. */
     paymentIntentsBizIdIdUnique: uniqueIndex("payment_intents_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child transaction/tender FKs. */
 
     /** Avoid duplicate provider intent refs in tenant namespace when set. */
     paymentIntentsBizProviderRefUnique: uniqueIndex(
@@ -519,11 +519,11 @@ export const paymentIntentEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references. */
     paymentIntentEventsBizIdIdUnique: uniqueIndex("payment_intent_events_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references. */
 
     /** Primary timeline path for one intent. */
     paymentIntentEventsBizIntentOccurredIdx: index(
@@ -1355,6 +1355,10 @@ export const paymentDisputes = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    paymentDisputesBizIdIdUnique: uniqueIndex("payment_disputes_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One dispute record per provider dispute ref when available. */
     paymentDisputesProviderRefUnique: uniqueIndex(
       "payment_disputes_provider_ref_unique",
@@ -1556,11 +1560,11 @@ export const settlementEntries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this settlement-entry row. */
     settlementEntriesBizIdIdUnique: uniqueIndex("settlement_entries_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this settlement-entry row. */
 
     /** Query path for settlement statement generation. */
     settlementEntriesBizBatchIdx: index("settlement_entries_biz_batch_idx").on(
@@ -1683,11 +1687,11 @@ export const payouts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by payout ledger entries. */
     payoutsBizIdIdUnique: uniqueIndex("payouts_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by payout ledger entries. */
 
     /** Prevent duplicate provider payout refs in one tenant when set. */
     payoutsProviderRefUnique: uniqueIndex("payouts_provider_ref_unique")
@@ -1784,6 +1788,10 @@ export const payoutLedgerEntries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    payoutLedgerEntriesBizIdIdUnique: uniqueIndex("payout_ledger_entries_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Query path for payout statement generation. */
     payoutLedgerEntriesBizPayoutRecordedIdx: index(
       "payout_ledger_entries_biz_payout_recorded_idx",

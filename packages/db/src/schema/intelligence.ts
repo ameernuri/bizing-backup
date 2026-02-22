@@ -88,11 +88,11 @@ export const rankingProfiles = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe score/event FKs. */
     rankingProfilesBizIdIdUnique: uniqueIndex("ranking_profiles_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe score/event FKs. */
 
     /** Unique slug per tenant. */
     rankingProfilesBizSlugUnique: uniqueIndex("ranking_profiles_biz_slug_unique").on(
@@ -178,6 +178,10 @@ export const rankingScores = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    rankingScoresBizIdIdUnique: uniqueIndex("ranking_scores_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One score row per profile+resource. */
     rankingScoresProfileResourceUnique: uniqueIndex(
       "ranking_scores_profile_resource_unique",
@@ -261,6 +265,10 @@ export const rankingEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    rankingEventsBizIdIdUnique: uniqueIndex("ranking_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Timeline path for recompute workers. */
     rankingEventsBizProfileOccurredIdx: index("ranking_events_biz_profile_occurred_idx").on(
       table.bizId,
@@ -338,11 +346,11 @@ export const overtimePolicies = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique target for forecast rows. */
     overtimePoliciesBizIdIdUnique: uniqueIndex("overtime_policies_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target for forecast rows. */
 
     /** Common policy listing path. */
     overtimePoliciesBizStatusScopeIdx: index("overtime_policies_biz_status_scope_idx").on(
@@ -464,6 +472,10 @@ export const overtimeForecasts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    overtimeForecastsBizIdIdUnique: uniqueIndex("overtime_forecasts_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One forecast row per policy+resource+date. */
     overtimeForecastsUnique: uniqueIndex("overtime_forecasts_unique").on(
       table.overtimePolicyId,
@@ -563,11 +575,11 @@ export const staffingPools = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe downstream references. */
     staffingPoolsBizIdIdUnique: uniqueIndex("staffing_pools_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe downstream references. */
 
     /** Unique slug per tenant. */
     staffingPoolsBizSlugUnique: uniqueIndex("staffing_pools_biz_slug_unique").on(
@@ -643,6 +655,10 @@ export const staffingPoolMembers = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    staffingPoolMembersBizIdIdUnique: uniqueIndex("staffing_pool_members_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate membership rows for same pool/resource. */
     staffingPoolMembersUnique: uniqueIndex("staffing_pool_members_unique").on(
       table.staffingPoolId,
@@ -815,11 +831,11 @@ export const staffingDemands = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe downstream references. */
     staffingDemandsBizIdIdUnique: uniqueIndex("staffing_demands_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe downstream references. */
 
     /** Open demand board query path. */
     staffingDemandsBizStatusStartIdx: index("staffing_demands_biz_status_start_idx").on(
@@ -1123,6 +1139,10 @@ export const staffingDemandSelectors = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    staffingDemandSelectorsBizIdIdUnique: uniqueIndex("staffing_demand_selectors_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common expansion path from one requirement group. */
     staffingDemandSelectorsBizRequirementSortIdx: index(
       "staffing_demand_selectors_biz_requirement_sort_idx",
@@ -1602,6 +1622,10 @@ export const staffingFairnessCounters = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    staffingFairnessCountersBizIdIdUnique: uniqueIndex("staffing_fairness_counters_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One counter row per pool/resource/window. */
     staffingFairnessCountersUnique: uniqueIndex("staffing_fairness_counters_unique").on(
       table.staffingPoolId,

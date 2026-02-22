@@ -58,6 +58,10 @@ export const factRefreshRuns = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factRefreshRunsBizIdIdUnique: uniqueIndex("fact_refresh_runs_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     factRefreshRunsBizFactStartedIdx: index("fact_refresh_runs_biz_fact_started_idx").on(
       table.bizId,
       table.factKey,
@@ -110,6 +114,10 @@ export const factRevenueDaily = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factRevenueDailyBizIdIdUnique: uniqueIndex("fact_revenue_daily_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One row per day/location/currency slice. */
     factRevenueDailySliceUnique: uniqueIndex("fact_revenue_daily_slice_unique").on(
       table.bizId,
@@ -192,6 +200,10 @@ export const factRevenueMonthly = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factRevenueMonthlyBizIdIdUnique: uniqueIndex("fact_revenue_monthly_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     factRevenueMonthlySliceUnique: uniqueIndex(
       "fact_revenue_monthly_slice_unique",
     ).on(table.bizId, table.locationId, table.monthStartDate, table.currency),
@@ -268,6 +280,10 @@ export const factSellableDaily = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factSellableDailyBizIdIdUnique: uniqueIndex("fact_sellable_daily_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     factSellableDailySliceUnique: uniqueIndex("fact_sellable_daily_slice_unique").on(
       table.bizId,
       table.sellableId,
@@ -345,6 +361,10 @@ export const factResourceUtilizationDaily = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factResourceUtilizationDailyBizIdIdUnique: uniqueIndex("fact_resource_utilization_daily_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     factResourceUtilDailySliceUnique: uniqueIndex(
       "fact_resource_utilization_daily_slice_unique",
     ).on(table.bizId, table.resourceId, table.factDate),
@@ -454,6 +474,10 @@ export const projectionCheckpoints = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    projectionCheckpointsBizIdIdUnique: uniqueIndex("projection_checkpoints_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Main operator query path for stale/broken projection detection. */
     projectionCheckpointsBizStatusLagIdx: index(
       "projection_checkpoints_biz_status_lag_idx",
@@ -655,6 +679,10 @@ export const factOperationalDaily = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    factOperationalDailyBizIdIdUnique: uniqueIndex("fact_operational_daily_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One row per day/location/source slice. */
     factOperationalDailySliceUnique: uniqueIndex(
       "fact_operational_daily_slice_unique",

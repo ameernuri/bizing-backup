@@ -102,11 +102,11 @@ export const bizConfigSets = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe child FKs. */
     bizConfigSetsBizIdIdUnique: uniqueIndex("biz_config_sets_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe child FKs. */
 
     /** Set slug must be unique within one biz/location scope. */
     bizConfigSetsBizLocationSlugUnique: uniqueIndex(
@@ -221,11 +221,11 @@ export const bizConfigValues = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe parent/child joins. */
     bizConfigValuesBizIdIdUnique: uniqueIndex("biz_config_values_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe parent/child joins. */
 
     /**
      * Composite unique key used by bindings that need to validate both set and value.
@@ -739,6 +739,10 @@ export const bizConfigPromotionRunItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    bizConfigPromotionRunItemsBizIdIdUnique: uniqueIndex("biz_config_promotion_run_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Unique idempotent key for one source item in one run. */
     bizConfigPromotionRunItemsRunEntitySourceUnique: uniqueIndex(
       "biz_config_promotion_run_items_run_entity_source_unique",

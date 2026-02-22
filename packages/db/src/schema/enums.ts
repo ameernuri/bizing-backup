@@ -292,36 +292,6 @@ export const resourceSelectorTypeEnum = pgEnum(
   ],
 );
 
-/** Backwards-compat alias for existing imports in service-product modules. */
-export const serviceProductRequirementModeEnum = requirementModeEnum;
-/** Backwards-compat alias for existing imports in service-product modules. */
-export const serviceProductSelectorMatchModeEnum = selectorMatchModeEnum;
-/** Backwards-compat alias for existing imports in service-product modules. */
-export const serviceProductSelectorTypeEnum = resourceSelectorTypeEnum;
-
-/**
- * Booking lifecycle state machine.
- *
- * Notes:
- * - `held` is a pre-confirmation reservation-like state.
- * - `pending_approval` is manual approval workflow.
- * - `waitlisted` is explicit queue/race wait state.
- */
-export const bookingStatusEnum = pgEnum("booking_status", [
-  "draft",
-  "held",
-  "pending",
-  "pending_approval",
-  "confirmed",
-  "checked_in",
-  "in_progress",
-  "completed",
-  "cancelled",
-  "no_show",
-  "declined",
-  "waitlisted",
-]);
-
 /** Channel where booking was created (analytics + policy branching). */
 export const bookingSourceEnum = pgEnum("booking_source", [
   "web",

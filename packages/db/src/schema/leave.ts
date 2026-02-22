@@ -325,6 +325,10 @@ export const leaveEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    leaveEventsBizIdIdUnique: uniqueIndex("leave_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     leaveEventsBizResourceOccurredIdx: index("leave_events_biz_resource_occurred_idx").on(
       table.bizId,
       table.resourceId,

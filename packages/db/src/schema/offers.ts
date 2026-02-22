@@ -121,11 +121,11 @@ export const offers = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe foreign keys. */
     offersBizIdIdUnique: uniqueIndex("offers_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe foreign keys. */
     /** Guarantees one slug identity per biz. */
     offersBizSlugUnique: uniqueIndex("offers_biz_slug_unique").on(
       table.bizId,
@@ -712,6 +712,10 @@ export const offerComponentSelectors = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    offerComponentSelectorsBizIdIdUnique: uniqueIndex("offer_component_selectors_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common path for component graph loading. */
     offerComponentSelectorsBizComponentIdx: index(
       "offer_component_selectors_biz_component_idx",

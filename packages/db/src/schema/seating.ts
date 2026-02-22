@@ -99,11 +99,11 @@ export const seatMaps = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe downstream references. */
     seatMapsBizIdIdUnique: uniqueIndex("seat_maps_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe downstream references. */
 
     /** Stable map slug per tenant. */
     seatMapsBizSlugUnique: uniqueIndex("seat_maps_biz_slug_unique").on(
@@ -238,11 +238,11 @@ export const seatMapSeats = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key used by tenant-safe hold/reservation FKs. */
     seatMapSeatsBizIdIdUnique: uniqueIndex("seat_map_seats_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key used by tenant-safe hold/reservation FKs. */
 
     /** Composite key used to assert seat belongs to map in child tables. */
     seatMapSeatsBizMapIdIdUnique: uniqueIndex(
@@ -367,11 +367,11 @@ export const seatHolds = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe reservation conversion linkage. */
     seatHoldsBizIdIdUnique: uniqueIndex("seat_holds_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe reservation conversion linkage. */
 
     /** Optional dedupe guard for retried hold creation calls. */
     seatHoldsBizIdempotencyUnique: uniqueIndex("seat_holds_biz_idempotency_unique")

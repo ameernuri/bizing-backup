@@ -251,6 +251,10 @@ export const offlineResolutionEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    offlineResolutionEventsBizIdIdUnique: uniqueIndex("offline_resolution_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     offlineResolutionEventsBizConflictHappenedIdx: index(
       "offline_resolution_events_biz_conflict_happened_idx",
     ).on(table.bizId, table.offlineMergeConflictId, table.happenedAt),

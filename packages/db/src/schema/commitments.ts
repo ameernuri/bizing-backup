@@ -753,6 +753,10 @@ export const commitmentMilestoneObligations = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    commitmentMilestoneObligationsBizIdIdUnique: uniqueIndex("commitment_milestone_obligations_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate links for the same milestone/obligation pair. */
     commitmentMilestoneObligationsUnique: uniqueIndex(
       "commitment_milestone_obligations_unique",
@@ -1650,6 +1654,10 @@ export const commitmentClaimEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    commitmentClaimEventsBizIdIdUnique: uniqueIndex("commitment_claim_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Main timeline query path by claim and timestamp. */
     commitmentClaimEventsBizClaimOccurredIdx: index(
       "commitment_claim_events_biz_claim_occurred_idx",

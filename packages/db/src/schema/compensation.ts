@@ -1362,6 +1362,10 @@ export const compensationPayRunItemEntries = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    compensationPayRunItemEntriesBizIdIdUnique: uniqueIndex("compensation_pay_run_item_entries_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate inclusion of same ledger row in same statement. */
     compensationPayRunItemEntriesUnique: uniqueIndex(
       "compensation_pay_run_item_entries_unique",

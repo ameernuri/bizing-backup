@@ -108,6 +108,10 @@ export const communicationConsents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    communicationConsentsBizIdIdUnique: uniqueIndex("communication_consents_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One current consent row per subject/channel/purpose tuple. */
     communicationConsentsSubjectUnique: uniqueIndex(
       "communication_consents_subject_unique",
@@ -211,6 +215,10 @@ export const quietHourPolicies = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    quietHourPoliciesBizIdIdUnique: uniqueIndex("quiet_hour_policies_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common policy resolution path. */
     quietHourPoliciesBizStatusChannelIdx: index(
       "quiet_hour_policies_biz_status_channel_idx",
@@ -328,11 +336,11 @@ export const messageTemplates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe children. */
     messageTemplatesBizIdIdUnique: uniqueIndex("message_templates_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe children. */
 
     /** One immutable version per (channel, slug, version). */
     messageTemplatesBizChannelSlugVersionUnique: uniqueIndex(
@@ -651,6 +659,10 @@ export const marketingCampaignEnrollments = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    marketingCampaignEnrollmentsBizIdIdUnique: uniqueIndex("marketing_campaign_enrollments_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate concurrent enrollment identity rows per campaign. */
     marketingCampaignEnrollmentsUnique: uniqueIndex(
       "marketing_campaign_enrollments_unique",
@@ -718,6 +730,10 @@ export const messageTemplateBindings = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    messageTemplateBindingsBizIdIdUnique: uniqueIndex("message_template_bindings_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common event resolver query path. */
     messageTemplateBindingsBizPatternActivePriorityIdx: index(
       "message_template_bindings_biz_pattern_active_priority_idx",
@@ -840,11 +856,11 @@ export const outboundMessages = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child event logs. */
     outboundMessagesBizIdIdUnique: uniqueIndex("outbound_messages_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child event logs. */
 
     /** Provider idempotency/reconciliation path. */
     outboundMessagesProviderRefUnique: uniqueIndex(
@@ -952,6 +968,10 @@ export const outboundMessageEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    outboundMessageEventsBizIdIdUnique: uniqueIndex("outbound_message_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Provider event dedupe when provided. */
     outboundMessageEventsProviderRefUnique: uniqueIndex(
       "outbound_message_events_provider_ref_unique",

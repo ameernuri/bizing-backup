@@ -530,6 +530,10 @@ export const adSpendDailyFacts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    adSpendDailyFactsBizIdIdUnique: uniqueIndex("ad_spend_daily_facts_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Slice uniqueness guard for idempotent daily ingest. */
     adSpendDailyFactsSliceUnique: uniqueIndex("ad_spend_daily_facts_slice_unique").on(
       table.bizId,

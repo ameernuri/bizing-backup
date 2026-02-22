@@ -84,11 +84,11 @@ export const surveyTemplates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child references. */
     surveyTemplatesBizIdIdUnique: uniqueIndex("survey_templates_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child references. */
 
     /** One immutable version per slug/version tuple. */
     surveyTemplatesBizSlugVersionUnique: uniqueIndex(
@@ -180,11 +180,11 @@ export const surveyQuestions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this survey-question row. */
     surveyQuestionsBizIdIdUnique: uniqueIndex("survey_questions_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this survey-question row. */
 
     /** One key per survey template. */
     surveyQuestionsUnique: uniqueIndex("survey_questions_unique").on(
@@ -370,16 +370,16 @@ export const surveyResponses = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    surveyResponsesBizIdIdUnique: uniqueIndex("survey_responses_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One response row per invitation by default. */
     surveyResponsesInvitationUnique: uniqueIndex("survey_responses_invitation_unique").on(
       table.surveyInvitationId,
     ),
 
     /** Composite key for tenant-safe answers FK. */
-    surveyResponsesBizIdIdUnique: uniqueIndex("survey_responses_biz_id_id_unique").on(
-      table.bizId,
-      table.id,
-    ),
 
     /** Common review/analysis path. */
     surveyResponsesBizStatusSubmittedIdx: index(
@@ -458,6 +458,10 @@ export const surveyResponseAnswers = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    surveyResponseAnswersBizIdIdUnique: uniqueIndex("survey_response_answers_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One answer per question per response. */
     surveyResponseAnswersUnique: uniqueIndex("survey_response_answers_unique").on(
       table.surveyResponseId,

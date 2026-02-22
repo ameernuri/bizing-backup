@@ -124,6 +124,10 @@ export const accessLibraryItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    accessLibraryItemsBizIdIdUnique: uniqueIndex("access_library_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Projection key is unique for one owner in one tenant. */
     accessLibraryItemsOwnerProjectionUnique: uniqueIndex(
       "access_library_items_owner_projection_unique",

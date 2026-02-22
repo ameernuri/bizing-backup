@@ -590,6 +590,10 @@ export const breakGlassReviews = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    breakGlassReviewsBizIdIdUnique: uniqueIndex("break_glass_reviews_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One review row per break-glass access event. */
     breakGlassReviewsBizAccessEventUnique: uniqueIndex(
       "break_glass_reviews_biz_access_event_unique",
@@ -681,6 +685,10 @@ export const phiDisclosureEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    phiDisclosureEventsBizIdIdUnique: uniqueIndex("phi_disclosure_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     phiDisclosureEventsBizSubjectDisclosedIdx: index(
       "phi_disclosure_events_biz_subject_disclosed_idx",
     ).on(table.bizId, table.subjectUserId, table.subjectGroupAccountId, table.disclosedAt),
@@ -760,6 +768,10 @@ export const breachNotifications = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    breachNotificationsBizIdIdUnique: uniqueIndex("breach_notifications_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     breachNotificationsBizIncidentStatusIdx: index(
       "breach_notifications_biz_incident_status_idx",
     ).on(table.bizId, table.securityIncidentId, table.status),

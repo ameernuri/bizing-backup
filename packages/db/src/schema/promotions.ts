@@ -239,11 +239,11 @@ export const discountCodes = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this discount-code row. */
     discountCodesBizIdIdUnique: uniqueIndex("discount_codes_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this discount-code row. */
 
     /** One code text per tenant (case-sensitive by default). */
     discountCodesBizCodeUnique: uniqueIndex("discount_codes_biz_code_unique").on(
@@ -342,6 +342,10 @@ export const discountRedemptions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    discountRedemptionsBizIdIdUnique: uniqueIndex("discount_redemptions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common revenue/discount analysis path. */
     discountRedemptionsBizCampaignRedeemedIdx: index(
       "discount_redemptions_biz_campaign_redeemed_idx",

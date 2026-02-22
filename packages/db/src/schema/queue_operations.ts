@@ -68,11 +68,11 @@ export const queueCounters = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child FKs. */
     queueCountersBizIdIdUnique: uniqueIndex("queue_counters_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child FKs. */
 
     /** Counter code is unique within each queue. */
     queueCountersQueueCodeUnique: uniqueIndex("queue_counters_queue_code_unique").on(
@@ -332,11 +332,11 @@ export const queueTicketCalls = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe downstream refs. */
     queueTicketCallsBizIdIdUnique: uniqueIndex("queue_ticket_calls_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe downstream refs. */
 
     /** Timeline path by ticket. */
     queueTicketCallsBizTicketCalledIdx: index("queue_ticket_calls_biz_ticket_called_idx").on(

@@ -33,9 +33,9 @@ import {
   physicalFulfillmentItemStatusEnum,
   physicalFulfillmentMethodEnum,
   physicalFulfillmentStatusEnum,
+  requirementModeEnum,
   resourceRateUnitEnum,
   sellableKindEnum,
-  serviceProductRequirementModeEnum,
 } from "./enums";
 
 /**
@@ -90,11 +90,11 @@ export const sellables = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe references. */
     sellablesBizIdIdUnique: uniqueIndex("sellables_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe references. */
     /**
      * Composite identity including kind.
      *
@@ -158,6 +158,10 @@ export const sellableProducts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sellableProductsBizIdIdUnique: uniqueIndex("sellable_products_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     sellableProductsSellableUnique: uniqueIndex(
       "sellable_products_sellable_unique",
     ).on(table.sellableId),
@@ -211,6 +215,10 @@ export const sellableServiceProducts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sellableServiceProductsBizIdIdUnique: uniqueIndex("sellable_service_products_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     sellableServiceProductsSellableUnique: uniqueIndex(
       "sellable_service_products_sellable_unique",
     ).on(table.sellableId),
@@ -264,6 +272,10 @@ export const sellableOfferVersions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sellableOfferVersionsBizIdIdUnique: uniqueIndex("sellable_offer_versions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     sellableOfferVersionsSellableUnique: uniqueIndex(
       "sellable_offer_versions_sellable_unique",
     ).on(table.sellableId),
@@ -332,6 +344,10 @@ export const sellableResourceRates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sellableResourceRatesBizIdIdUnique: uniqueIndex("sellable_resource_rates_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     sellableResourceRatesSellableUnique: uniqueIndex(
       "sellable_resource_rates_sellable_unique",
     ).on(table.sellableId),
@@ -438,11 +454,11 @@ export const productBundles = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child FKs. */
     productBundlesBizIdIdUnique: uniqueIndex("product_bundles_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child FKs. */
 
     /** One bundle configuration per product shell. */
     productBundlesBundleProductUnique: uniqueIndex(
@@ -505,7 +521,7 @@ export const productBundleComponents = pgTable(
       .notNull(),
 
     /** Required vs optional component behavior. */
-    requirementMode: serviceProductRequirementModeEnum("requirement_mode")
+    requirementMode: requirementModeEnum("requirement_mode")
       .default("required")
       .notNull(),
 
@@ -565,6 +581,10 @@ export const productBundleComponents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    productBundleComponentsBizIdIdUnique: uniqueIndex("product_bundle_components_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common component listing path. */
     productBundleComponentsBizBundleSortIdx: index(
       "product_bundle_components_biz_bundle_sort_idx",
@@ -747,6 +767,10 @@ export const bookingOrderLineSellables = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    bookingOrderLineSellablesBizIdIdUnique: uniqueIndex("booking_order_line_sellables_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Query path for line detail expansion. */
     bookingOrderLineSellablesBizLineIdx: index(
       "booking_order_line_sellables_biz_line_idx",
@@ -931,11 +955,11 @@ export const inventoryItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe movement/reservation FKs. */
     inventoryItemsBizIdIdUnique: uniqueIndex("inventory_items_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe movement/reservation FKs. */
 
     /** One stock summary row per location+product pair. */
     inventoryItemsLocationProductUnique: uniqueIndex(
@@ -1483,6 +1507,10 @@ export const inventoryMovements = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    inventoryMovementsBizIdIdUnique: uniqueIndex("inventory_movements_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Optional dedupe guard for idempotent workers. */
     inventoryMovementsBizIdempotencyUnique: uniqueIndex(
       "inventory_movements_biz_idempotency_unique",

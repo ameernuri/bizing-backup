@@ -157,6 +157,10 @@ export const participantObligationEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    participantObligationEventsBizIdIdUnique: uniqueIndex("participant_obligation_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     participantObligationEventsBizObligationHappenedIdx: index(
       "participant_obligation_events_biz_obligation_happened_idx",
     ).on(table.bizId, table.bookingParticipantObligationId, table.happenedAt),

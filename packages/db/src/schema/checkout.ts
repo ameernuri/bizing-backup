@@ -134,11 +134,11 @@ export const checkoutSessions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child foreign keys. */
     checkoutSessionsBizIdIdUnique: uniqueIndex("checkout_sessions_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child foreign keys. */
 
     /** Main operations path by lifecycle timing. */
     checkoutSessionsBizStatusActivityIdx: index(
@@ -315,6 +315,10 @@ export const checkoutSessionItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    checkoutSessionItemsBizIdIdUnique: uniqueIndex("checkout_session_items_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Parent-session expansion path. */
     checkoutSessionItemsBizSessionIdx: index("checkout_session_items_biz_session_idx").on(
       table.bizId,
@@ -477,6 +481,10 @@ export const checkoutSessionEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    checkoutSessionEventsBizIdIdUnique: uniqueIndex("checkout_session_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Session timeline query path. */
     checkoutSessionEventsBizSessionEventIdx: index(
       "checkout_session_events_biz_session_event_idx",

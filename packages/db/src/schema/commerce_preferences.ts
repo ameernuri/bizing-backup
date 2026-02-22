@@ -85,11 +85,11 @@ export const wishlists = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe foreign keys from child tables. */
     wishlistsBizIdIdUnique: uniqueIndex("wishlists_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe foreign keys from child tables. */
 
     /** Prevent duplicate slugs for one owner. */
     wishlistsOwnerSlugUnique: uniqueIndex("wishlists_owner_slug_unique").on(
@@ -209,11 +209,11 @@ export const wishlistItems = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe external references. */
     wishlistItemsBizIdIdUnique: uniqueIndex("wishlist_items_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe external references. */
 
     /** Prevent duplicate active rows for same sellable variant in one list. */
     wishlistItemsActiveUnique: uniqueIndex("wishlist_items_active_unique")

@@ -147,11 +147,11 @@ export const accessArtifacts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child foreign keys. */
     accessArtifactsBizIdIdUnique: uniqueIndex("access_artifacts_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child foreign keys. */
 
     /** Public code should be unique per tenant when present. */
     accessArtifactsBizPublicCodeUnique: uniqueIndex(
@@ -640,6 +640,10 @@ export const accessArtifactEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    accessArtifactEventsBizIdIdUnique: uniqueIndex("access_artifact_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Parent artifact timeline query path. */
     accessArtifactEventsBizArtifactHappenedIdx: index(
       "access_artifact_events_biz_artifact_happened_idx",
@@ -901,6 +905,18 @@ export const accessUsageWindows = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    /**
+     * Composite unique key required for tenant-safe composite FKs.
+     *
+     * Why:
+     * - child tables reference access usage windows using `(biz_id, id)`,
+     * - PostgreSQL requires referenced columns to be covered by a unique/PK
+     *   constraint with the exact column set/order.
+     */
+    accessUsageWindowsBizIdIdUnique: uniqueIndex(
+      "access_usage_windows_biz_id_id_unique",
+    ).on(table.bizId, table.id),
+
     /** Parent artifact + action query path for limit evaluators. */
     accessUsageWindowsBizArtifactActionIdx: index(
       "access_usage_windows_biz_artifact_action_idx",
@@ -1370,6 +1386,10 @@ export const accessActionTokenEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    accessActionTokenEventsBizIdIdUnique: uniqueIndex("access_action_token_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Token timeline query path. */
     accessActionTokenEventsBizTokenHappenedIdx: index(
       "access_action_token_events_biz_token_happened_idx",
@@ -1641,11 +1661,11 @@ export const accessTransfers = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe resale listing references. */
     accessTransfersBizIdIdUnique: uniqueIndex("access_transfers_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe resale listing references. */
 
     /** Transfer board path. */
     accessTransfersBizStatusRequestedIdx: index(
@@ -2229,6 +2249,10 @@ export const accessSecurityDecisions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    accessSecurityDecisionsBizIdIdUnique: uniqueIndex("access_security_decisions_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Decision timeline query path. */
     accessSecurityDecisionsBizDecidedIdx: index(
       "access_security_decisions_biz_decided_idx",

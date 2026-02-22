@@ -54,11 +54,11 @@ export const auditStreams = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by event/integrity tables. */
     auditStreamsBizIdIdUnique: uniqueIndex("audit_streams_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by event/integrity tables. */
 
     /** One stream key per tenant. */
     auditStreamsBizStreamKeyUnique: uniqueIndex(
@@ -169,11 +169,11 @@ export const auditEvents = pgTable(
     metadata: jsonb("metadata").default({}),
   },
   (table) => ({
-    /** Composite unique target for tenant-safe foreign keys. */
     auditEventsBizIdIdUnique: uniqueIndex("audit_events_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique target for tenant-safe foreign keys. */
 
     /** One sequence number per stream. */
     auditEventsStreamSequenceUnique: uniqueIndex("audit_events_stream_sequence_unique").on(
@@ -287,6 +287,10 @@ export const auditIntegrityRuns = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    auditIntegrityRunsBizIdIdUnique: uniqueIndex("audit_integrity_runs_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common forensic monitoring path. */
     auditIntegrityRunsBizStartedIdx: index("audit_integrity_runs_biz_started_idx").on(
       table.bizId,

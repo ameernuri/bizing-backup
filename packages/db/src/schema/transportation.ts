@@ -77,11 +77,11 @@ export const fleetVehicles = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child FKs. */
     fleetVehiclesBizIdIdUnique: uniqueIndex("fleet_vehicles_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child FKs. */
 
     /** Plate uniqueness when present (per tenant). */
     fleetVehiclesPlateUnique: uniqueIndex("fleet_vehicles_plate_unique")
@@ -156,11 +156,11 @@ export const transportRoutes = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe stop/trip FKs. */
     transportRoutesBizIdIdUnique: uniqueIndex("transport_routes_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe stop/trip FKs. */
 
     /** Unique route slug per tenant. */
     transportRoutesBizSlugUnique: uniqueIndex("transport_routes_biz_slug_unique").on(
@@ -350,11 +350,11 @@ export const transportTrips = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child FKs. */
     transportTripsBizIdIdUnique: uniqueIndex("transport_trips_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child FKs. */
 
     /** Operational timeline query path. */
     transportTripsBizStatusDepartureIdx: index(
@@ -457,6 +457,10 @@ export const tripStopInventory = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    tripStopInventoryBizIdIdUnique: uniqueIndex("trip_stop_inventory_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One inventory row per trip+stop. */
     tripStopInventoryTripStopUnique: uniqueIndex("trip_stop_inventory_trip_stop_unique").on(
       table.tripId,
@@ -562,6 +566,10 @@ export const tripManifests = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    tripManifestsBizIdIdUnique: uniqueIndex("trip_manifests_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common manifest view path by trip and status. */
     tripManifestsBizTripStatusIdx: index("trip_manifests_biz_trip_status_idx").on(
       table.bizId,
@@ -662,6 +670,10 @@ export const dispatchTasks = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    dispatchTasksBizIdIdUnique: uniqueIndex("dispatch_tasks_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common dispatch queue path. */
     dispatchTasksBizStatusDueIdx: index("dispatch_tasks_biz_status_due_idx").on(
       table.bizId,
@@ -737,6 +749,10 @@ export const etaEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    etaEventsBizIdIdUnique: uniqueIndex("eta_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Timeline query path for one trip. */
     etaEventsBizTripEventAtIdx: index("eta_events_biz_trip_event_at_idx").on(
       table.bizId,

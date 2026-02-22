@@ -206,11 +206,11 @@ export const auctions = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by tenant-safe bid FKs. */
     auctionsBizIdIdUnique: uniqueIndex("auctions_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by tenant-safe bid FKs. */
 
     /** Common operator listing path. */
     auctionsBizStatusStartsIdx: index("auctions_biz_status_starts_idx").on(
@@ -335,6 +335,10 @@ export const bids = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    bidsBizIdIdUnique: uniqueIndex("bids_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common live-auction orderbook path. */
     bidsBizAuctionSubmittedIdx: index("bids_biz_auction_submitted_idx").on(
       table.bizId,
@@ -505,11 +509,11 @@ export const crossBizOrders = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this cross-biz order row. */
     crossBizOrdersBizIdIdUnique: uniqueIndex("cross_biz_orders_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this cross-biz order row. */
 
     /** Common finance workflow path. */
     crossBizOrdersBizStatusDueIdx: index("cross_biz_orders_biz_status_due_idx").on(
@@ -607,6 +611,10 @@ export const revenueShareRules = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    revenueShareRulesBizIdIdUnique: uniqueIndex("revenue_share_rules_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common rule lookup path. */
     revenueShareRulesBizActivePriorityIdx: index(
       "revenue_share_rules_biz_active_priority_idx",
@@ -695,11 +703,11 @@ export const referralPrograms = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe child FKs. */
     referralProgramsBizIdIdUnique: uniqueIndex("referral_programs_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe child FKs. */
 
     /** Unique slug per tenant. */
     referralProgramsBizSlugUnique: uniqueIndex("referral_programs_biz_slug_unique").on(
@@ -762,11 +770,11 @@ export const referralEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references to this referral event row. */
     referralEventsBizIdIdUnique: uniqueIndex("referral_events_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references to this referral event row. */
 
     /** Common campaign timeline path. */
     referralEventsBizProgramEventAtIdx: index(
@@ -856,6 +864,10 @@ export const rewardGrants = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    rewardGrantsBizIdIdUnique: uniqueIndex("reward_grants_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common payout processing path. */
     rewardGrantsBizStatusGrantedIdx: index("reward_grants_biz_status_granted_idx").on(
       table.bizId,

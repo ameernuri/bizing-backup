@@ -366,6 +366,10 @@ export const fulfillmentTransferEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    fulfillmentTransferEventsBizIdIdUnique: uniqueIndex("fulfillment_transfer_events_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Timeline query path for one request. */
     fulfillmentTransferEventsBizRequestEventAtIdx: index(
       "fulfillment_transfer_events_biz_request_event_at_idx",

@@ -378,11 +378,11 @@ export const legalHolds = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by redaction jobs referencing holds. */
     legalHoldsBizIdIdUnique: uniqueIndex("legal_holds_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by redaction jobs referencing holds. */
 
     /** Common active-hold query path for retention evaluators. */
     legalHoldsBizStatusStartsIdx: index("legal_holds_biz_status_starts_idx").on(
@@ -630,6 +630,10 @@ export const redactionJobs = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    redactionJobsBizIdIdUnique: uniqueIndex("redaction_jobs_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Common operations queue path. */
     redactionJobsBizStatusQueuedIdx: index("redaction_jobs_biz_status_queued_idx").on(
       table.bizId,
@@ -741,11 +745,11 @@ export const policyTemplates = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe FK references. */
     policyTemplatesBizIdIdUnique: uniqueIndex("policy_templates_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe FK references. */
 
     /** One slug+version per tenant keeps promotion/import deterministic. */
     policyTemplatesBizSlugVersionUnique: uniqueIndex(
@@ -888,11 +892,11 @@ export const policyRules = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe breach FK references. */
     policyRulesBizIdIdUnique: uniqueIndex("policy_rules_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe breach FK references. */
 
     /**
      * Composite unique key used to ensure rule->template coherence in breaches.
@@ -1044,11 +1048,11 @@ export const policyBindings = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key for tenant-safe breach FK references. */
     policyBindingsBizIdIdUnique: uniqueIndex("policy_bindings_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key for tenant-safe breach FK references. */
 
     /**
      * Composite unique key used to ensure binding->template coherence in breaches.
@@ -1374,11 +1378,11 @@ export const policyBreachEvents = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite unique key used by consequence FK references. */
     policyBreachEventsBizIdIdUnique: uniqueIndex("policy_breach_events_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite unique key used by consequence FK references. */
 
     /** Main operational path for open/in-review breach inboxes. */
     policyBreachEventsBizStatusOccurredIdx: index(

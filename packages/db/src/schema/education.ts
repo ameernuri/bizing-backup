@@ -78,11 +78,11 @@ export const programs = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe child tables. */
     programsBizIdIdUnique: uniqueIndex("programs_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe child tables. */
 
     /** Unique slug per tenant. */
     programsBizSlugUnique: uniqueIndex("programs_biz_slug_unique").on(
@@ -184,11 +184,11 @@ export const programCohorts = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe session/enrollment/cert tables. */
     programCohortsBizIdIdUnique: uniqueIndex("program_cohorts_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe session/enrollment/cert tables. */
 
     /** Unique cohort code per program. */
     programCohortsProgramCodeUnique: uniqueIndex(
@@ -397,6 +397,10 @@ export const cohortEnrollments = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    cohortEnrollmentsBizIdIdUnique: uniqueIndex("cohort_enrollments_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One enrollment per learner per cohort. */
     cohortEnrollmentsUnique: uniqueIndex("cohort_enrollments_unique").on(
       table.cohortId,
@@ -404,10 +408,6 @@ export const cohortEnrollments = pgTable(
     ),
 
     /** Composite key for attendance/certification rows. */
-    cohortEnrollmentsBizIdIdUnique: uniqueIndex("cohort_enrollments_biz_id_id_unique").on(
-      table.bizId,
-      table.id,
-    ),
 
     /** Enrollment ops listing path. */
     cohortEnrollmentsBizStatusIdx: index("cohort_enrollments_biz_status_idx").on(
@@ -490,6 +490,10 @@ export const sessionAttendanceRecords = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    sessionAttendanceRecordsBizIdIdUnique: uniqueIndex("session_attendance_records_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One attendance row per session+enrollment. */
     sessionAttendanceRecordsUnique: uniqueIndex(
       "session_attendance_records_unique",
@@ -651,6 +655,10 @@ export const certificationAwards = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    certificationAwardsBizIdIdUnique: uniqueIndex("certification_awards_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** One award row per template+enrollment. */
     certificationAwardsTemplateEnrollmentUnique: uniqueIndex(
       "certification_awards_template_enrollment_unique",

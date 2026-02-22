@@ -86,6 +86,10 @@ export const subjects = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    subjectsBizIdIdUnique: uniqueIndex("subjects_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Composite unique identity used by foreign keys from polymorphic refs. */
     subjectsBizTypeIdUnique: uniqueIndex("subjects_biz_type_id_unique").on(
       table.bizId,
@@ -178,6 +182,10 @@ export const subjectLocationBindings = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    subjectLocationBindingsBizIdIdUnique: uniqueIndex("subject_location_bindings_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /** Prevent duplicate active bindings for same subject and location. */
     subjectLocationBindingsUnique: uniqueIndex(
       "subject_location_bindings_unique",
@@ -318,6 +326,10 @@ export const subjectRelationships = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
+    subjectRelationshipsBizIdIdUnique: uniqueIndex("subject_relationships_biz_id_id_unique").on(
+      table.bizId,
+      table.id,
+    ),
     /**
      * Prevent duplicate logical edge rows in the same tenant.
      *

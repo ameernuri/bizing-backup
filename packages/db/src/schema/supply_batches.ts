@@ -106,11 +106,11 @@ export const productionBatches = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe reservation references. */
     productionBatchesBizIdIdUnique: uniqueIndex("production_batches_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe reservation references. */
 
     /** Batch code uniqueness per tenant. */
     productionBatchesBizCodeUnique: uniqueIndex("production_batches_biz_code_unique").on(

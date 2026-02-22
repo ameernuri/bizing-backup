@@ -121,11 +121,11 @@ export const salesQuotes = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references from child tables. */
     salesQuotesBizIdIdUnique: uniqueIndex("sales_quotes_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references from child tables. */
 
     /** Quote number uniqueness per tenant. */
     salesQuotesBizNumberUnique: uniqueIndex("sales_quotes_biz_number_unique").on(
@@ -418,11 +418,11 @@ export const salesQuoteLines = pgTable(
     ...withAuditRefs(() => users.id),
   },
   (table) => ({
-    /** Composite key for tenant-safe references. */
     salesQuoteLinesBizIdIdUnique: uniqueIndex("sales_quote_lines_biz_id_id_unique").on(
       table.bizId,
       table.id,
     ),
+    /** Composite key for tenant-safe references. */
 
     /** Prevent duplicate ordering positions in one quote version. */
     salesQuoteLinesVersionSortUnique: uniqueIndex(
