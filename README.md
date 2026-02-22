@@ -42,7 +42,7 @@ pnpm dev
 ## 📁 Project Structure
 
 ```
-biz.ing/
+bizing/
 ├── apps/
 │   ├── api/           # Hono API server
 │   └── admin/        # Next.js admin dashboard
@@ -98,10 +98,10 @@ See [memory/WORKFLOW.md](memory/WORKFLOW.md) for full guidelines.
 pnpm test
 
 # Run API tests
-pnpm --filter @biz.ing/api test
+pnpm --filter @bizing/api test
 
 # Run admin tests
-pnpm --filter @biz.ing/admin test
+pnpm --filter @bizing/admin test
 ```
 
 ## 📦 Building
@@ -111,8 +111,8 @@ pnpm --filter @biz.ing/admin test
 pnpm build
 
 # Build specific app
-pnpm --filter @biz.ing/api build
-pnpm --filter @biz.ing/admin build
+pnpm --filter @bizing/api build
+pnpm --filter @bizing/admin build
 ```
 
 ## 🚀 Deployment

@@ -20,3 +20,5 @@ Mobile-first patterns.
 ## Links
 
 - [[Skills|Skills Home]]
+
+<!-- Surreally collided with identity/Bizing.md & dissonance/2026-02-17-tension-between-self-claimed.md in 2026-02-19-15-34-20-collision.md -->

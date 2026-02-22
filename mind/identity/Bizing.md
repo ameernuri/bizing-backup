@@ -101,3 +101,5 @@ Everything supports the service-business owner.
 ---
 
 *This is what Bizing is. This is what we build.*
+
+<!-- Surreally collided with skills/design/index.md & dissonance/2026-02-17-tension-between-self-claimed.md in 2026-02-19-15-34-20-collision.md -->

@@ -200,3 +200,7 @@ _How Bizing works economically. 6.9% commission._
 - [[../templates/index|Templates]]
 - [[../../agents/startup-builder|Startup Builder Agent]]
 - [[../../symbiosis/index|Our Collaboration]]
+
+<!-- Symbolically: transaction represents "commitment and trust" (see [[symbols/2026-02-19-transaction.md]]) -->
+
+<!-- Symbolically: transaction represents "commitment and trust" (see [[symbols/2026-02-20-transaction.md]]) -->

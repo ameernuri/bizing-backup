@@ -1,20 +1,27 @@
-import { index, uniqueIndex } from 'drizzle-orm/pg-core'
-import { decimal, integer, jsonb, pgTable, text, uuid, varchar } from 'drizzle-orm/pg-core'
-import { createdAt, deletedAt, id, idRef, updatedAt } from './_common'
-import { lifecycleStatusEnum } from './enums'
+import { sql } from 'drizzle-orm'
+import { check, foreignKey, index, uniqueIndex } from 'drizzle-orm/pg-core'
+import { integer, jsonb, pgTable, text, varchar } from 'drizzle-orm/pg-core'
+import { id, idRef, withAuditRefs } from './_common'
+import { lifecycleStatusEnum, productTypeEnum } from './enums'
 import { locations } from './locations'
 import { bizes } from './bizes'
+import { users } from './users'
 
 /**
  * products
  *
- * Product catalog for add-ons, bundles, digital fulfillment, and mixed carts.
+ * Product catalog identity for sellable items.
+ *
+ * Important v0 boundary:
+ * - This table stores catalog identity + commercial defaults.
+ * - Bundle composition, stock, reservations, and physical fulfillment live in
+ *   `product_commerce.ts` tables.
  *
  * Relationship map:
- * - Referenced by `order_items.product_id` for checkout and accounting lines.
- * - Can be referenced by `booking_fees.product_id` when fees are represented as
- *   productized line items.
- * - Can be sold without bookings through `orders` + `order_items`.
+ * - Referenced by `booking_order_lines`/future commerce line-item tables for
+ *   checkout and accounting attribution.
+ * - Can represent non-time sellables independently of booking flows.
+ * - Can be used by pricing/fee policies as reusable productized charges.
  */
 export const products = pgTable('products', {
   id: id,
@@ -35,20 +42,23 @@ export const products = pgTable('products', {
   sku: varchar('sku', { length: 120 }),
   description: text('description'),
 
-  /** Legacy decimal retained for compatibility with existing queries. */
-  price: decimal('price', { precision: 10, scale: 2 }).notNull(),
-
-  /** Canonical minor-unit price/cost for accounting and reporting. */
-  basePriceAmount: integer('base_price_amount').notNull().default(0),
+  /** Canonical minor-unit base price for accounting/reporting (e.g., cents). */
+  basePriceMinor: integer('base_price_minor').notNull().default(0),
 
   /** Unit cost for margin analytics and profitability reports. */
-  costAmount: integer('cost_amount'),
+  costMinor: integer('cost_minor'),
 
-  /** Merchant settlement/display currency for this product. */
-  currency: varchar('currency', { length: 3 }).default('USD'),
+  /**
+   * Merchant settlement/display currency for this product.
+   * Kept non-null so money math/read models never need "null currency" fallbacks.
+   */
+  currency: varchar('currency', { length: 3 }).default('USD').notNull(),
 
-  /** Flexible product classification (digital, physical, fee, etc.). */
-  type: varchar('type', { length: 50 }).default('digital'),
+  /**
+   * Flexible product classification for routing/fulfillment logic.
+   * Keep this generic so one catalog can support many business models.
+   */
+  type: productTypeEnum('type').default('digital').notNull(),
 
   /** Content lifecycle: draft -> active -> inactive/archived. */
   status: lifecycleStatusEnum('status').default('draft').notNull(),
@@ -56,22 +66,27 @@ export const products = pgTable('products', {
   /** Delivery target for downloadable assets when digital. */
   downloadUrl: varchar('download_url', { length: 500 }),
 
-  /** Fulfillment channel selector used by post-purchase automation. */
-  fulfillmentType: varchar('fulfillment_type', { length: 50 }).default('none').notNull(),
-
-  /** Inventory controls (stock, backorder policy, thresholds). */
-  inventoryTracking: jsonb('inventory_tracking').default({}),
-
   /** Extension payload for tags/attributes not yet normalized. */
   metadata: jsonb('metadata').default({}),
 
-  createdAt: createdAt,
-  updatedAt: updatedAt,
-  deletedAt: deletedAt,
+  /** Full audit timestamps + actor references. */
+  ...withAuditRefs(() => users.id),
 }, (table) => ({
+  productsBizIdIdUnique: uniqueIndex('products_biz_id_id_unique').on(table.bizId, table.id),
   productsOrgSlugUnique: uniqueIndex('products_org_slug_unique').on(table.bizId, table.slug),
   productsOrgSkuUnique: uniqueIndex('products_org_sku_unique').on(table.bizId, table.sku),
   productsOrgStatusIdx: index('products_org_status_idx').on(table.bizId, table.status),
+  /** Tenant-safe optional location scope pointer. */
+  productsBizLocationFk: foreignKey({
+    columns: [table.bizId, table.locationId],
+    foreignColumns: [locations.bizId, locations.id],
+    name: 'products_biz_location_fk',
+  }),
+  /** Currency must always be uppercase ISO-like format (e.g. USD). */
+  productsCurrencyFormatCheck: check(
+    'products_currency_format_check',
+    sql`"currency" ~ '^[A-Z]{3}$'`,
+  ),
 }))
 
 export type Product = typeof products.$inferSelect

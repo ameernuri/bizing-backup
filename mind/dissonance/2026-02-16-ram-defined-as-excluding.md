@@ -33,3 +33,5 @@ If INDEX.md mandates starting with RAM (excluding "everything"), how does this r
 ## Tags
 
 #dissonance #tension #unresolved
+
+<!-- Recurring theme: "[[index.md]]" (appears in dreams) -->

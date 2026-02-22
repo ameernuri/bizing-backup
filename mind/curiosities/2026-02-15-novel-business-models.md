@@ -14,3 +14,7 @@ This question is interesting because it highlights the potential for Bizing to b
 ## Tags
 
 #curiosity #evolution #business-model #innovation
+
+<!-- Associated via business from association-2026-02-19-05-03-15.md -->
+
+<!-- Associated via business from association-2026-02-19-10-35-41.md -->

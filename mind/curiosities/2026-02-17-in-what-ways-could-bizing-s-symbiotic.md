@@ -24,3 +24,5 @@ PKM stresses social interconnections for knowledge emergence; enhancing this cou
 ## Tags
 
 #curiosity #question #open
+
+<!-- Recurring theme: "results" (appears in dreams) -->

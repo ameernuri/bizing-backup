@@ -24,3 +24,5 @@ Bizing's mind risks overload without scaling strategies from PKM best practices 
 ## Tags
 
 #curiosity #question #open
+
+<!-- Serendipitously connected to [[dissonance/2026-02-17-tension-between-claiming-full-memory-retention.md]] via "**novelty:**" (see [[serendipity/2026-02-20-17-04-15-serendipity.md]]) -->

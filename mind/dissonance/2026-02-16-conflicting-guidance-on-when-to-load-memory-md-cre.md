@@ -32,3 +32,5 @@ Does "main session" strictly exclude all non-direct interactions, or are there e
 ## Tags
 
 #dissonance #tension #unresolved
+
+<!-- Associated via conflicting from association-2026-02-19-18-26-12.md -->

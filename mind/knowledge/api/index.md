@@ -111,3 +111,9 @@ Every endpoint responds with:
 - [[../tech/index|Technical Architecture]]
 - [[../../agents/api-consumer|API Consumer Agent]]
 - [[../../interfaces/api|API Interface Specs]]
+
+<!-- Symbolically: query represents "seeking answers" (see [[symbols/2026-02-19-query.md]]) -->
+
+<!-- Associated via interface from association-2026-02-20-03-05-50.md -->
+
+<!-- Surreally collided with curiosities/2026-02-19-in-what-ways-do-recurring-dream-themes-e-g.md & dissonance/2026-02-19-symbiotic-partnership-vs-creator-dependency.md & research/findings/api-first-design.md in 2026-02-20-17-35-56-collision.md -->

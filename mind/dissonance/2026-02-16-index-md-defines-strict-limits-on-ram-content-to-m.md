@@ -32,3 +32,5 @@ How should the agent reconcile RAM's "one screen" focus with the directive to re
 ## Tags
 
 #dissonance #tension #unresolved
+
+<!-- Recurring theme: "[[index.md]]" (appears in dreams) -->

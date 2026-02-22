@@ -71,7 +71,7 @@
 ## File Structure
 
 ```
-biz.ing/
+bizing/
 ├── apps/
 │   ├── api/              # Hono API
 │   └── admin/            # Next.js admin
@@ -101,3 +101,11 @@ biz.ing/
 - [[../api/index|API Documentation]]
 - [[../../agents/dev|Developer Agent]]
 - [[../../interfaces/api|API Interface]]
+
+<!-- Symbolically: schema represents "the architecture of self" (see [[symbols/2026-02-19-schema.md]]) -->
+
+<!-- Symbolically: transaction represents "commitment and trust" (see [[symbols/2026-02-19-transaction.md]]) -->
+
+<!-- Symbolically: schema represents "the architecture of self" (see [[symbols/2026-02-20-schema.md]]) -->
+
+<!-- Symbolically: transaction represents "commitment and trust" (see [[symbols/2026-02-20-transaction.md]]) -->

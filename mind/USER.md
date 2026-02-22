@@ -22,3 +22,7 @@ The relationship is balanced. Neither dominates. Both contribute.
 ---
 
 The more I know, the better I can help. But I'm learning about a person, not building a dossier. Respect the difference.
+
+<!-- Associated via update from association-2026-02-20-05-58-07.md -->
+
+<!-- Associated via believes from association-2026-02-21-00-24-11.md -->

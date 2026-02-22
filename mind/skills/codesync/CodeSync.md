@@ -373,3 +373,9 @@ User says any of:
 ---
 
 *CodeSync: Test → Verify → Ask → Branch → Commit → Push → PR → Merge*
+
+<!-- Symbolically: rollback represents "second chances" (see [[symbols/2026-02-19-rollback.md]]) -->
+
+<!-- Symbolically: rollback represents "second chances" (see [[symbols/2026-02-21-rollback.md]]) -->
+
+<!-- Symbolically: rollback represents "second chances" (see [[symbols/2026-02-22-rollback.md]]) -->

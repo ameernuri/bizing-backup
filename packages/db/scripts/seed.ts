@@ -1,10 +1,23 @@
 import { and, eq, inArray } from 'drizzle-orm'
-import { db, bizes, bookings, services, serviceGroups, users } from '../src/index'
-import type { NewBooking } from '../src/schema/bookings'
+import {
+  bizes,
+  bookingOrders,
+  db,
+  offerVersions,
+  offers,
+  serviceGroups,
+  services,
+  users,
+} from '../src/index'
 
 const ORG_SLUG = 'mock-bookings-org'
-const SOURCE = 'import' as const
-const BOOKING_CODES = ['BK1001', 'BK1002', 'BK1003', 'BK1004'] as const
+
+const SEEDED_ORDER_IDS = [
+  'seed_booking_order_1',
+  'seed_booking_order_2',
+  'seed_booking_order_3',
+  'seed_booking_order_4',
+] as const
 
 function plusHours(date: Date, hours: number): Date {
   return new Date(date.getTime() + hours * 60 * 60 * 1000)
@@ -33,11 +46,7 @@ async function seed() {
 
   const bizId = biz.id
 
-  await db
-    .delete(bookings)
-    .where(and(eq(bookings.bizId, bizId), inArray(bookings.confirmationCode, [...BOOKING_CODES])))
-
-  // Create service groups first (services require serviceGroupId)
+  // Keep legacy service rows for local demo surfaces that still render service lists.
   const [hairGroup, colorGroup, consultGroup] = await db
     .insert(serviceGroups)
     .values([
@@ -66,15 +75,12 @@ async function seed() {
     .onConflictDoUpdate({
       target: [serviceGroups.bizId, serviceGroups.slug],
       set: {
-        name: 'Hair Services',
-        description: 'Cuts, styles, and hair treatments',
         status: 'active',
       },
     })
     .returning({ id: serviceGroups.id })
 
-  // Note: services no longer have duration/price - those moved to service_products
-  const [haircut, color, consultation] = await db
+  await db
     .insert(services)
     .values([
       {
@@ -84,7 +90,6 @@ async function seed() {
         slug: 'mock-haircut-style',
         description: 'Classic cut and styling session',
         type: 'appointment',
-        isActive: true,
         isSelfBookable: true,
         status: 'active',
       },
@@ -95,7 +100,6 @@ async function seed() {
         slug: 'mock-color-treatment',
         description: 'Single-process color refresh',
         type: 'appointment',
-        isActive: true,
         isSelfBookable: true,
         status: 'active',
       },
@@ -106,7 +110,6 @@ async function seed() {
         slug: 'mock-consultation',
         description: '15-minute discovery call',
         type: 'appointment',
-        isActive: true,
         isSelfBookable: true,
         status: 'active',
       },
@@ -114,14 +117,10 @@ async function seed() {
     .onConflictDoUpdate({
       target: [services.bizId, services.slug],
       set: {
-        name: 'Haircut and Style',
-        description: 'Classic cut and styling session',
-        isActive: true,
         isSelfBookable: true,
         status: 'active',
       },
     })
-    .returning({ id: services.id, name: services.name })
 
   const [sarah, mike, emma] = await db
     .insert(users)
@@ -152,90 +151,232 @@ async function seed() {
       },
     ])
     .onConflictDoUpdate({
-      target: [users.email],
+      target: users.email,
       set: {
-        firstName: 'Sarah',
-        lastName: 'Johnson',
-        phone: '+1-555-0101',
-        role: 'customer',
         status: 'active',
       },
     })
     .returning({ id: users.id, firstName: users.firstName, lastName: users.lastName })
 
+  const [hairOffer] = await db
+    .insert(offers)
+    .values({
+      bizId,
+      name: 'Haircut and Style',
+      slug: 'mock-haircut-style-offer',
+      description: 'Classic cut and styling session',
+      executionMode: 'slot',
+      status: 'active',
+      isPublished: true,
+      timezone: 'America/Los_Angeles',
+    })
+    .onConflictDoUpdate({
+      target: [offers.bizId, offers.slug],
+      set: {
+        name: 'Haircut and Style',
+        status: 'active',
+        isPublished: true,
+      },
+    })
+    .returning({ id: offers.id })
+
+  const [colorOffer] = await db
+    .insert(offers)
+    .values({
+      bizId,
+      name: 'Color Treatment',
+      slug: 'mock-color-treatment-offer',
+      description: 'Single-process color refresh',
+      executionMode: 'slot',
+      status: 'active',
+      isPublished: true,
+      timezone: 'America/Los_Angeles',
+    })
+    .onConflictDoUpdate({
+      target: [offers.bizId, offers.slug],
+      set: {
+        name: 'Color Treatment',
+        status: 'active',
+        isPublished: true,
+      },
+    })
+    .returning({ id: offers.id })
+
+  const [consultOffer] = await db
+    .insert(offers)
+    .values({
+      bizId,
+      name: 'Consultation',
+      slug: 'mock-consultation-offer',
+      description: '15-minute discovery call',
+      executionMode: 'slot',
+      status: 'active',
+      isPublished: true,
+      timezone: 'America/Los_Angeles',
+    })
+    .onConflictDoUpdate({
+      target: [offers.bizId, offers.slug],
+      set: {
+        name: 'Consultation',
+        status: 'active',
+        isPublished: true,
+      },
+    })
+    .returning({ id: offers.id })
+
+  const [hairOfferVersion] = await db
+    .insert(offerVersions)
+    .values({
+      bizId,
+      offerId: hairOffer.id,
+      version: 1,
+      status: 'published',
+      durationMode: 'fixed',
+      defaultDurationMin: 60,
+      basePriceMinor: 6500,
+      currency: 'USD',
+    })
+    .onConflictDoUpdate({
+      target: [offerVersions.offerId, offerVersions.version],
+      set: {
+        status: 'published',
+        defaultDurationMin: 60,
+        basePriceMinor: 6500,
+      },
+    })
+    .returning({ id: offerVersions.id })
+
+  const [colorOfferVersion] = await db
+    .insert(offerVersions)
+    .values({
+      bizId,
+      offerId: colorOffer.id,
+      version: 1,
+      status: 'published',
+      durationMode: 'fixed',
+      defaultDurationMin: 90,
+      basePriceMinor: 12000,
+      currency: 'USD',
+    })
+    .onConflictDoUpdate({
+      target: [offerVersions.offerId, offerVersions.version],
+      set: {
+        status: 'published',
+        defaultDurationMin: 90,
+        basePriceMinor: 12000,
+      },
+    })
+    .returning({ id: offerVersions.id })
+
+  const [consultOfferVersion] = await db
+    .insert(offerVersions)
+    .values({
+      bizId,
+      offerId: consultOffer.id,
+      version: 1,
+      status: 'published',
+      durationMode: 'fixed',
+      defaultDurationMin: 30,
+      basePriceMinor: 0,
+      currency: 'USD',
+    })
+    .onConflictDoUpdate({
+      target: [offerVersions.offerId, offerVersions.version],
+      set: {
+        status: 'published',
+        defaultDurationMin: 30,
+        basePriceMinor: 0,
+      },
+    })
+    .returning({ id: offerVersions.id })
+
+  await db
+    .delete(bookingOrders)
+    .where(and(eq(bookingOrders.bizId, bizId), inArray(bookingOrders.id, [...SEEDED_ORDER_IDS])))
+
   const now = new Date()
 
-  const seedBookings: NewBooking[] = [
+  await db.insert(bookingOrders).values([
     {
+      id: SEEDED_ORDER_IDS[0],
       bizId,
-      serviceId: haircut.id,
-      customerId: sarah.id,
-      customerName: `${sarah.firstName} ${sarah.lastName}`,
-      customerEmail: 'sarah.mock@example.com',
-      customerPhone: '+1-555-0101',
-      startTime: plusHours(now, 24),
-      endTime: plusHours(now, 25),
+      offerId: hairOffer.id,
+      offerVersionId: hairOfferVersion.id,
+      customerUserId: sarah.id,
       status: 'confirmed',
-      notes: 'Prefers layered style.',
-      price: '65.00',
-      source: SOURCE,
-      confirmationCode: 'BK1001',
+      subtotalMinor: 6500,
+      taxMinor: 0,
+      feeMinor: 0,
+      discountMinor: 0,
+      totalMinor: 6500,
+      requestedStartAt: plusHours(now, 24),
+      requestedEndAt: plusHours(now, 25),
+      confirmedStartAt: plusHours(now, 24),
+      confirmedEndAt: plusHours(now, 25),
+      pricingSnapshot: { source: 'seed', code: 'BK1001' },
+      policySnapshot: { notes: 'Prefers layered style' },
     },
     {
+      id: SEEDED_ORDER_IDS[1],
       bizId,
-      serviceId: color.id,
-      customerId: mike.id,
-      customerName: `${mike.firstName} ${mike.lastName}`,
-      customerEmail: 'mike.mock@example.com',
-      customerPhone: '+1-555-0102',
-      startTime: plusHours(now, 30),
-      endTime: plusHours(now, 31.5),
-      status: 'pending',
-      notes: 'First-time color service.',
-      price: '120.00',
-      source: SOURCE,
-      confirmationCode: 'BK1002',
+      offerId: colorOffer.id,
+      offerVersionId: colorOfferVersion.id,
+      customerUserId: mike.id,
+      status: 'quoted',
+      subtotalMinor: 12000,
+      taxMinor: 0,
+      feeMinor: 0,
+      discountMinor: 0,
+      totalMinor: 12000,
+      requestedStartAt: plusHours(now, 30),
+      requestedEndAt: plusHours(now, 31.5),
+      pricingSnapshot: { source: 'seed', code: 'BK1002' },
+      policySnapshot: { notes: 'First-time color service' },
     },
     {
+      id: SEEDED_ORDER_IDS[2],
       bizId,
-      serviceId: haircut.id,
-      customerId: emma.id,
-      customerName: `${emma.firstName} ${emma.lastName}`,
-      customerEmail: 'emma.mock@example.com',
-      customerPhone: '+1-555-0103',
-      startTime: plusHours(now, -24),
-      endTime: plusHours(now, -23),
+      offerId: hairOffer.id,
+      offerVersionId: hairOfferVersion.id,
+      customerUserId: emma.id,
       status: 'completed',
-      notes: 'Requested quick trim.',
-      price: '65.00',
-      source: SOURCE,
-      confirmationCode: 'BK1003',
+      subtotalMinor: 6500,
+      taxMinor: 0,
+      feeMinor: 0,
+      discountMinor: 0,
+      totalMinor: 6500,
+      requestedStartAt: plusHours(now, -24),
+      requestedEndAt: plusHours(now, -23),
+      confirmedStartAt: plusHours(now, -24),
+      confirmedEndAt: plusHours(now, -23),
+      pricingSnapshot: { source: 'seed', code: 'BK1003' },
+      policySnapshot: { notes: 'Requested quick trim' },
     },
     {
+      id: SEEDED_ORDER_IDS[3],
       bizId,
-      serviceId: consultation.id,
-      customerId: sarah.id,
-      customerName: `${sarah.firstName} ${sarah.lastName}`,
-      customerEmail: 'sarah.mock@example.com',
-      customerPhone: '+1-555-0101',
-      startTime: plusHours(now, 48),
-      endTime: plusHours(now, 48.5),
+      offerId: consultOffer.id,
+      offerVersionId: consultOfferVersion.id,
+      customerUserId: sarah.id,
       status: 'cancelled',
-      notes: 'Customer rescheduled.',
-      price: '0.00',
-      source: SOURCE,
-      confirmationCode: 'BK1004',
+      subtotalMinor: 0,
+      taxMinor: 0,
+      feeMinor: 0,
+      discountMinor: 0,
+      totalMinor: 0,
+      requestedStartAt: plusHours(now, 48),
+      requestedEndAt: plusHours(now, 48.5),
+      pricingSnapshot: { source: 'seed', code: 'BK1004' },
+      policySnapshot: { notes: 'Customer rescheduled' },
     },
-  ]
+  ])
 
-  await db.insert(bookings).values(seedBookings)
-
-  console.log(`Seeded ${seedBookings.length} bookings for org ${ORG_SLUG}.`)
+  console.log(`Seeded ${SEEDED_ORDER_IDS.length} booking orders for org ${ORG_SLUG}.`)
 }
 
 seed()
   .then(() => process.exit(0))
   .catch((error) => {
-    console.error('Failed to seed bookings:', error)
+    console.error('Failed to seed booking orders:', error)
     process.exit(1)
   })

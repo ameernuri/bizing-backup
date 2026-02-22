@@ -1,5 +1,5 @@
 {
-  "name": "@biz.ing/api",
+  "name": "@bizing/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "db:push": "drizzle-kit push:pg"
   },
   "dependencies": {
-    "@biz.ing/db": "workspace:*",
+    "@bizing/db": "workspace:*",
     "@hono/node-server": "^1.0.0",
     "@hono/zod-openapi": "^0.1.0",
     "@scalar/hono-api-reference": "^0.9.40",

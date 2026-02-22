@@ -13,6 +13,49 @@ status: active
 
 ## Today's Learnings
 
+### From Today's Session (2026-02-16) — NEVER Commit to Main
+
+- [2026-02-16] **Critical workflow rule** — Never commit directly to main
+  - Always create feature branch: `git checkout -b feat/description`
+  - Always create PR, never direct commit
+  - Always ask for approval before committing
+  - Violated this rule, user corrected immediately
+
+- [2026-02-16] **CodeSync vs MindSync** — Separate processes
+  - CodeSync: Commit code on feature branch → PR → Merge
+  - MindSync: Update mind files (.md) after code changes
+  - Order: CodeSync first, then MindSync
+
+- [2026-02-16] **No auto-commit rule** — Don't commit every small change
+  - Batch related work together
+  - Wait for explicit "codesync" or "commit approved"
+  - Multiple small changes → one commit
+  - Skills updated with this rule
+
+- [2026-02-16] **PreWork ritual** — Mandatory context loading
+  - Read memory/YYYY-MM-DD.md
+  - Read INDEX.md
+  - Read relevant skills
+  - Signal: 🛡️ PreWork @ HH:MM with checklist
+
+### From Today's Session (2026-02-16) — Daydreamer v2.0 Fixes
+
+- [2026-02-16] **MindSync task restored** — Was missing from v2.0
+  - Added task_mindsync() function
+  - Updates RAM, feedback, sessions, evolution
+  - Now in switch statement, callable
+
+- [2026-02-16] **Mind folder committed** — 26 files added
+  - 11 curiosities (2026-02-17)
+  - 4 dissonances
+  - 8 insights (new folder)
+  - memory/2026-02-16.md
+
+- [2026-02-16] **API architecture canvas** — Exhaustive API docs
+  - Created mind/canvas/api-architecture.canvas
+  - 32 nodes, 31 edges
+  - All routes, services, endpoints documented
+
 ### From Today's Session (2026-02-14) — Creating Files Skill
 
 - [2026-02-14] **Creating Files skill created** — `mind/skills/creating-files/CreatingFiles.md`

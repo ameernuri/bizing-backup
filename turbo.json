@@ -15,10 +15,10 @@
       "outputs": ["coverage/**"]
     },
     "db:generate": {
-      "dependsOn": ["@biz.ing/db:build"]
+      "dependsOn": ["@bizing/db:build"]
     },
     "db:migrate": {
-      "dependsOn": ["@biz.ing/db:generate"]
+      "dependsOn": ["@bizing/db:generate"]
     }
   }
 }

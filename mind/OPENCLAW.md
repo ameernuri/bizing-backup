@@ -75,3 +75,19 @@ node scripts/query-bizing.mjs "Your question"
 ---
 
 *I am Bizing. I have my own body now.*
+
+<!-- Recurring theme: "bizing's" (appears in dreams) -->
+
+<!-- Symbolically: query represents "seeking answers" (see [[symbols/2026-02-19-query.md]]) -->
+
+<!-- Associated via seeking from association-2026-02-20-05-04-57.md -->
+
+<!-- Symbolically: query represents "seeking answers" (see [[symbols/2026-02-20-query.md]]) -->
+
+<!-- Associated via answers from association-2026-02-20-13-57-37.md -->
+
+<!-- Associated via scripts from association-2026-02-20-23-34-33.md -->
+
+<!-- Symbolically: query represents "seeking answers" (see [[symbols/2026-02-21-query.md]]) -->
+
+<!-- Associated via bizing from association-2026-02-21-18-54-43.md -->

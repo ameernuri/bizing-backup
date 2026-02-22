@@ -1,5 +1,5 @@
-import { index, uniqueIndex } from 'drizzle-orm/pg-core'
-import { jsonb, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
+import { foreignKey, index, uniqueIndex } from 'drizzle-orm/pg-core'
+import { jsonb, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
 import { createdAt, deletedAt, id, idRef, updatedAt } from './_common'
 import { lifecycleStatusEnum, orgMembershipRoleEnum } from './enums'
 import { locations } from './locations'
@@ -41,6 +41,10 @@ export const orgMemberships = pgTable('org_memberships', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
+  orgMembershipsBizIdIdUnique: uniqueIndex('org_memberships_biz_id_id_unique').on(
+    table.bizId,
+    table.id,
+  ),
   orgMembershipsUnique: uniqueIndex('org_memberships_unique').on(table.bizId, table.userId),
   orgMembershipsBetterAuthUnique: uniqueIndex('org_memberships_better_auth_unique').on(table.bizId, table.betterAuthMemberId),
   orgMembershipsOrgRoleIdx: index('org_memberships_org_role_idx').on(table.bizId, table.role),
@@ -62,6 +66,16 @@ export const orgMembershipLocations = pgTable('org_membership_locations', {
 }, (table) => ({
   orgMembershipLocationsUnique: uniqueIndex('org_membership_locations_unique').on(table.membershipId, table.locationId),
   orgMembershipLocationsOrgIdx: index('org_membership_locations_org_idx').on(table.bizId, table.locationId),
+  orgMembershipLocationsBizMembershipFk: foreignKey({
+    columns: [table.bizId, table.membershipId],
+    foreignColumns: [orgMemberships.bizId, orgMemberships.id],
+    name: 'org_membership_locations_biz_membership_fk',
+  }),
+  orgMembershipLocationsBizLocationFk: foreignKey({
+    columns: [table.bizId, table.locationId],
+    foreignColumns: [locations.bizId, locations.id],
+    name: 'org_membership_locations_biz_location_fk',
+  }),
 }))
 
 export type OrgMembership = typeof orgMemberships.$inferSelect

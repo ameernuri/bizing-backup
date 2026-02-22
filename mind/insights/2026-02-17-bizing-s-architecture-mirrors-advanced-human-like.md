@@ -24,3 +24,11 @@ AGENTS.md, INDEX.md, MAP.md, SOUL.md, IDENTITY.md, SYNOPSIS.md, curiosities/*.md
 ## Tags
 
 #insight #pattern #connection
+
+<!-- Associated via mapping from association-2026-02-19-16-39-51.md -->
+
+<!-- Symbolically: migration represents "personal growth" (see [[symbols/2026-02-19-migration.md]]) -->
+
+<!-- Symbolically: migration represents "personal growth" (see [[symbols/2026-02-20-migration.md]]) -->
+
+<!-- Symbolically: migration represents "personal growth" (see [[symbols/2026-02-21-migration.md]]) -->

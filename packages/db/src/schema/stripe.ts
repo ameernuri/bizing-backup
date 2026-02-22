@@ -1,12 +1,13 @@
-import { index, uniqueIndex } from 'drizzle-orm/pg-core'
-import { boolean, integer, jsonb, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { check, foreignKey, index, uniqueIndex } from 'drizzle-orm/pg-core'
+import { boolean, integer, jsonb, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
 import { createdAt, deletedAt, id, idRef, updatedAt } from './_common'
-import { bookings } from './bookings'
-import { orders } from './commerce'
+import { bookingOrders } from './fulfillment'
 import { groupAccounts } from './group_accounts'
 import { bizes } from './bizes'
-import { paymentIntents, paymentTransactions } from './payments'
+import { paymentIntents, paymentProcessorAccounts, paymentTransactions } from './payments'
 import { users } from './users'
+import { crossBizOrders } from './marketplace'
 
 /**
  * Stripe integration notes
@@ -38,6 +39,18 @@ export const stripeAccounts = pgTable('stripe_accounts', {
   /** Owning tenant using this connected account. */
   bizId: idRef('biz_id').references(() => bizes.id).notNull(),
 
+  /**
+   * Generic processor-account routing row this Stripe mirror belongs to.
+   *
+   * Why this exists:
+   * - keeps Stripe-specific mirrors aligned with processor-agnostic routing,
+   * - supports platform-managed MOR and biz-owned account models uniformly,
+   * - makes future processor expansion coherent with one payments backbone.
+   */
+  paymentProcessorAccountId: idRef('payment_processor_account_id')
+    .references(() => paymentProcessorAccounts.id)
+    .notNull(),
+
   /** `acct_...` identifier from Stripe. */
   stripeAccountId: varchar('stripe_account_id', { length: 255 }).notNull(),
 
@@ -53,6 +66,28 @@ export const stripeAccounts = pgTable('stripe_accounts', {
   payoutsEnabled: boolean('payouts_enabled').default(false).notNull(),
   detailsSubmitted: boolean('details_submitted').default(false).notNull(),
 
+  /**
+   * Operational usage role for this account within one biz.
+   * Supports default Bizing platform MOR while allowing direct-account expansion.
+   */
+  accountUsageModel: varchar('account_usage_model', { length: 40 })
+    .default('platform_mor')
+    .notNull(),
+
+  /**
+   * Commercial responsibility model for this account in this biz context.
+   * This complements generic `payment_processor_accounts.commerce_model`.
+   */
+  merchantModel: varchar('merchant_model', { length: 40 })
+    .default('merchant_of_record')
+    .notNull(),
+
+  /** Marks default account used when creating charge-side Stripe flows. */
+  isDefaultForCharges: boolean('is_default_for_charges').default(false).notNull(),
+
+  /** Marks default account used for payout/transfer-side Stripe flows. */
+  isDefaultForPayouts: boolean('is_default_for_payouts').default(false).notNull(),
+
   /** Next Stripe deadline for required onboarding details. */
   requirementsCurrentDeadline: timestamp('requirements_current_deadline', { withTimezone: true }),
 
@@ -66,9 +101,62 @@ export const stripeAccounts = pgTable('stripe_accounts', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
-  stripeAccountsOrgUnique: uniqueIndex('stripe_accounts_org_unique').on(table.bizId),
-  stripeAccountsStripeIdUnique: uniqueIndex('stripe_accounts_stripe_id_unique').on(table.stripeAccountId),
+  /** Composite key for tenant-safe FKs from other Stripe mirrors. */
+  stripeAccountsBizIdIdUnique: uniqueIndex('stripe_accounts_biz_id_id_unique').on(
+    table.bizId,
+    table.id,
+  ),
+  /** One Stripe mirror row per processor-account routing row. */
+  stripeAccountsBizProcessorAccountUnique: uniqueIndex(
+    'stripe_accounts_biz_processor_account_unique',
+  ).on(table.bizId, table.paymentProcessorAccountId),
+  /**
+   * Stripe account ids are unique inside one biz namespace.
+   *
+   * We intentionally do not keep this globally unique because platform-managed
+   * MOR accounts may be mirrored across many biz tenants.
+   */
+  stripeAccountsBizStripeIdUnique: uniqueIndex('stripe_accounts_biz_stripe_id_unique').on(
+    table.bizId,
+    table.stripeAccountId,
+  ),
+  /** One active default charge account per biz. */
+  stripeAccountsBizDefaultChargesUnique: uniqueIndex(
+    'stripe_accounts_biz_default_charges_unique',
+  )
+    .on(table.bizId)
+    .where(sql`"is_default_for_charges" = true AND "deleted_at" IS NULL`),
+  /** One active default payout account per biz. */
+  stripeAccountsBizDefaultPayoutsUnique: uniqueIndex(
+    'stripe_accounts_biz_default_payouts_unique',
+  )
+    .on(table.bizId)
+    .where(sql`"is_default_for_payouts" = true AND "deleted_at" IS NULL`),
   stripeAccountsEnabledIdx: index('stripe_accounts_enabled_idx').on(table.chargesEnabled, table.payoutsEnabled),
+  stripeAccountsBizUsageModelIdx: index('stripe_accounts_biz_usage_model_idx').on(
+    table.bizId,
+    table.accountUsageModel,
+    table.merchantModel,
+  ),
+  stripeAccountsUsageModelCheck: check(
+    'stripe_accounts_usage_model_check',
+    sql`
+    ("account_usage_model" IN ('platform_mor', 'biz_direct', 'marketplace_destination', 'payout_only')
+      OR "account_usage_model" LIKE 'custom_%')
+    AND ("merchant_model" IN ('merchant_of_record', 'payment_facilitator', 'direct')
+      OR "merchant_model" LIKE 'custom_%')
+    `,
+  ),
+  stripeAccountsBizProcessorAccountFk: foreignKey({
+    columns: [table.bizId, table.paymentProcessorAccountId],
+    foreignColumns: [paymentProcessorAccounts.bizId, paymentProcessorAccounts.id],
+    name: 'stripe_accounts_biz_processor_account_fk',
+  }),
+  /** Currency defaults should be uppercase ISO-like code shape. */
+  stripeAccountsDefaultCurrencyFormatCheck: check(
+    'stripe_accounts_default_currency_format_check',
+    sql`"default_currency" ~ '^[A-Z]{3}$'`,
+  ),
 }))
 
 /**
@@ -81,6 +169,15 @@ export const stripeAccounts = pgTable('stripe_accounts', {
 export const stripeCustomers = pgTable('stripe_customers', {
   id: id,
   bizId: idRef('biz_id').references(() => bizes.id).notNull(),
+
+  /**
+   * Stripe account context for this customer mapping.
+   * Required for multi-account-per-biz setups where one user can exist as
+   * different Stripe customers under different connected accounts.
+   */
+  stripeAccountRefId: idRef('stripe_account_ref_id')
+    .references(() => stripeAccounts.id)
+    .notNull(),
 
   /** Optional individual owner for B2C identity linkage. */
   userId: idRef('user_id').references(() => users.id),
@@ -106,9 +203,31 @@ export const stripeCustomers = pgTable('stripe_customers', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
+  stripeCustomersBizIdIdUnique: uniqueIndex('stripe_customers_biz_id_id_unique').on(
+    table.bizId,
+    table.id,
+  ),
   stripeCustomersStripeIdUnique: uniqueIndex('stripe_customers_stripe_id_unique').on(table.stripeCustomerId),
-  stripeCustomersOrgUserUnique: uniqueIndex('stripe_customers_org_user_unique').on(table.bizId, table.userId),
-  stripeCustomersOrgGroupAccountUnique: uniqueIndex('stripe_customers_org_group_account_unique').on(table.bizId, table.groupAccountId),
+  stripeCustomersBizAccountUserUnique: uniqueIndex('stripe_customers_biz_account_user_unique')
+    .on(table.bizId, table.stripeAccountRefId, table.userId)
+    .where(sql`"user_id" IS NOT NULL`),
+  stripeCustomersBizAccountGroupAccountUnique: uniqueIndex('stripe_customers_biz_account_group_account_unique')
+    .on(table.bizId, table.stripeAccountRefId, table.groupAccountId)
+    .where(sql`"group_account_id" IS NOT NULL`),
+  stripeCustomersBizAccountIdx: index('stripe_customers_biz_account_idx').on(
+    table.bizId,
+    table.stripeAccountRefId,
+  ),
+  stripeCustomersBizAccountFk: foreignKey({
+    columns: [table.bizId, table.stripeAccountRefId],
+    foreignColumns: [stripeAccounts.bizId, stripeAccounts.id],
+    name: 'stripe_customers_biz_account_fk',
+  }),
+  stripeCustomersBizGroupAccountFk: foreignKey({
+    columns: [table.bizId, table.groupAccountId],
+    foreignColumns: [groupAccounts.bizId, groupAccounts.id],
+    name: 'stripe_customers_biz_group_account_fk',
+  }),
 }))
 
 /**
@@ -149,6 +268,11 @@ export const stripePaymentMethods = pgTable('stripe_payment_methods', {
   stripePaymentMethodsStripeIdUnique: uniqueIndex('stripe_payment_methods_stripe_id_unique').on(table.stripePaymentMethodId),
   stripePaymentMethodsOrgCustomerIdx: index('stripe_payment_methods_org_customer_idx').on(table.bizId, table.stripeCustomerRefId),
   stripePaymentMethodsFingerprintIdx: index('stripe_payment_methods_fingerprint_idx').on(table.fingerprint),
+  stripePaymentMethodsBizCustomerFk: foreignKey({
+    columns: [table.bizId, table.stripeCustomerRefId],
+    foreignColumns: [stripeCustomers.bizId, stripeCustomers.id],
+    name: 'stripe_payment_methods_biz_customer_fk',
+  }),
 }))
 
 /**
@@ -196,11 +320,15 @@ export const stripeCheckoutSessions = pgTable('stripe_checkout_sessions', {
   id: id,
   bizId: idRef('biz_id').references(() => bizes.id).notNull(),
 
-  /** Booking/order linkage for reconciliation and post-checkout routing. */
-  bookingId: idRef('booking_id').references(() => bookings.id),
-  orderId: idRef('order_id').references(() => orders.id),
+  /** Canonical commercial linkage for reconciliation and post-checkout routing. */
+  bookingOrderId: idRef('booking_order_id').references(() => bookingOrders.id),
+  crossBizOrderId: idRef('cross_biz_order_id').references(() => crossBizOrders.id),
   paymentIntentRefId: idRef('payment_intent_ref_id').references(() => paymentIntents.id),
   stripeCustomerRefId: idRef('stripe_customer_ref_id').references(() => stripeCustomers.id),
+  /** Stripe account context used for this checkout session. */
+  stripeAccountRefId: idRef('stripe_account_ref_id')
+    .references(() => stripeAccounts.id)
+    .notNull(),
 
   /** `cs_...` identifier from Stripe. */
   stripeCheckoutSessionId: varchar('stripe_checkout_session_id', { length: 255 }).notNull(),
@@ -224,6 +352,16 @@ export const stripeCheckoutSessions = pgTable('stripe_checkout_sessions', {
 }, (table) => ({
   stripeCheckoutSessionsStripeIdUnique: uniqueIndex('stripe_checkout_sessions_stripe_id_unique').on(table.stripeCheckoutSessionId),
   stripeCheckoutSessionsOrgStatusIdx: index('stripe_checkout_sessions_org_status_idx').on(table.bizId, table.status, table.paymentStatus),
+  stripeCheckoutSessionsBizAccountIdx: index('stripe_checkout_sessions_biz_account_idx').on(
+    table.bizId,
+    table.stripeAccountRefId,
+    table.status,
+  ),
+  stripeCheckoutSessionsBizAccountFk: foreignKey({
+    columns: [table.bizId, table.stripeAccountRefId],
+    foreignColumns: [stripeAccounts.bizId, stripeAccounts.id],
+    name: 'stripe_checkout_sessions_biz_account_fk',
+  }),
 }))
 
 /**
@@ -235,10 +373,14 @@ export const stripeInvoices = pgTable('stripe_invoices', {
   id: id,
   bizId: idRef('biz_id').references(() => bizes.id).notNull(),
 
-  /** Local commerce linkage for invoice->booking/order traceability. */
-  bookingId: idRef('booking_id').references(() => bookings.id),
-  orderId: idRef('order_id').references(() => orders.id),
+  /** Canonical commercial linkage for invoice traceability. */
+  bookingOrderId: idRef('booking_order_id').references(() => bookingOrders.id),
+  crossBizOrderId: idRef('cross_biz_order_id').references(() => crossBizOrders.id),
   stripeCustomerRefId: idRef('stripe_customer_ref_id').references(() => stripeCustomers.id),
+  /** Stripe account context used for this invoice. */
+  stripeAccountRefId: idRef('stripe_account_ref_id')
+    .references(() => stripeAccounts.id)
+    .notNull(),
 
   /** `in_...` identifier from Stripe. */
   stripeInvoiceId: varchar('stripe_invoice_id', { length: 255 }).notNull(),
@@ -264,6 +406,21 @@ export const stripeInvoices = pgTable('stripe_invoices', {
 }, (table) => ({
   stripeInvoicesStripeIdUnique: uniqueIndex('stripe_invoices_stripe_id_unique').on(table.stripeInvoiceId),
   stripeInvoicesOrgStatusIdx: index('stripe_invoices_org_status_idx').on(table.bizId, table.status),
+  stripeInvoicesBizAccountIdx: index('stripe_invoices_biz_account_idx').on(
+    table.bizId,
+    table.stripeAccountRefId,
+    table.status,
+  ),
+  stripeInvoicesBizAccountFk: foreignKey({
+    columns: [table.bizId, table.stripeAccountRefId],
+    foreignColumns: [stripeAccounts.bizId, stripeAccounts.id],
+    name: 'stripe_invoices_biz_account_fk',
+  }),
+  /** Currency should always use uppercase ISO-like code shape. */
+  stripeInvoicesCurrencyFormatCheck: check(
+    'stripe_invoices_currency_format_check',
+    sql`"currency" ~ '^[A-Z]{3}$'`,
+  ),
 }))
 
 /**
@@ -282,6 +439,8 @@ export const stripeWebhookEvents = pgTable('stripe_webhook_events', {
 
   /** Connect account context for multiplexed webhook endpoints. */
   stripeAccountId: varchar('stripe_account_id', { length: 255 }),
+  /** Resolved local stripe-account row when mapping is known. */
+  stripeAccountRefId: idRef('stripe_account_ref_id').references(() => stripeAccounts.id),
   eventType: varchar('event_type', { length: 120 }).notNull(),
   apiVersion: varchar('api_version', { length: 50 }),
 
@@ -305,6 +464,16 @@ export const stripeWebhookEvents = pgTable('stripe_webhook_events', {
   stripeWebhookEventsStripeIdUnique: uniqueIndex('stripe_webhook_events_stripe_id_unique').on(table.stripeEventId),
   stripeWebhookEventsStatusIdx: index('stripe_webhook_events_status_idx').on(table.processingStatus, table.createdAt),
   stripeWebhookEventsTypeIdx: index('stripe_webhook_events_type_idx').on(table.eventType),
+  stripeWebhookEventsBizAccountIdx: index('stripe_webhook_events_biz_account_idx').on(
+    table.bizId,
+    table.stripeAccountRefId,
+    table.processingStatus,
+  ),
+  stripeWebhookEventsBizAccountFk: foreignKey({
+    columns: [table.bizId, table.stripeAccountRefId],
+    foreignColumns: [stripeAccounts.bizId, stripeAccounts.id],
+    name: 'stripe_webhook_events_biz_account_fk',
+  }),
 }))
 
 /**
@@ -317,7 +486,9 @@ export const stripePayouts = pgTable('stripe_payouts', {
   bizId: idRef('biz_id').references(() => bizes.id).notNull(),
 
   /** Local account record this payout belongs to. */
-  stripeAccountRefId: idRef('stripe_account_ref_id').references(() => stripeAccounts.id),
+  stripeAccountRefId: idRef('stripe_account_ref_id')
+    .references(() => stripeAccounts.id)
+    .notNull(),
 
   /** `po_...` identifier from Stripe. */
   stripePayoutId: varchar('stripe_payout_id', { length: 255 }).notNull(),
@@ -339,6 +510,21 @@ export const stripePayouts = pgTable('stripe_payouts', {
 }, (table) => ({
   stripePayoutsStripeIdUnique: uniqueIndex('stripe_payouts_stripe_id_unique').on(table.stripePayoutId),
   stripePayoutsOrgStatusIdx: index('stripe_payouts_org_status_idx').on(table.bizId, table.status),
+  stripePayoutsBizAccountIdx: index('stripe_payouts_biz_account_idx').on(
+    table.bizId,
+    table.stripeAccountRefId,
+    table.status,
+  ),
+  stripePayoutsBizAccountFk: foreignKey({
+    columns: [table.bizId, table.stripeAccountRefId],
+    foreignColumns: [stripeAccounts.bizId, stripeAccounts.id],
+    name: 'stripe_payouts_biz_account_fk',
+  }),
+  /** Currency should always use uppercase ISO-like code shape. */
+  stripePayoutsCurrencyFormatCheck: check(
+    'stripe_payouts_currency_format_check',
+    sql`"currency" ~ '^[A-Z]{3}$'`,
+  ),
 }))
 
 /**
@@ -350,13 +536,16 @@ export const stripeTransfers = pgTable('stripe_transfers', {
   id: id,
   bizId: idRef('biz_id').references(() => bizes.id).notNull(),
 
-  /** Optional booking/payment linkage for split settlement tracing. */
-  bookingId: idRef('booking_id').references(() => bookings.id),
+  /** Optional commercial linkage for split settlement tracing. */
+  bookingOrderId: idRef('booking_order_id').references(() => bookingOrders.id),
+  crossBizOrderId: idRef('cross_biz_order_id').references(() => crossBizOrders.id),
   paymentIntentRefId: idRef('payment_intent_ref_id').references(() => paymentIntents.id),
   paymentTransactionRefId: idRef('payment_transaction_ref_id').references(() => paymentTransactions.id),
 
   /** Destination connected account receiving funds. */
-  destinationAccountRefId: idRef('destination_account_ref_id').references(() => stripeAccounts.id),
+  destinationAccountRefId: idRef('destination_account_ref_id')
+    .references(() => stripeAccounts.id)
+    .notNull(),
 
   /** `tr_...` identifier from Stripe. */
   stripeTransferId: varchar('stripe_transfer_id', { length: 255 }).notNull(),
@@ -375,7 +564,21 @@ export const stripeTransfers = pgTable('stripe_transfers', {
 }, (table) => ({
   stripeTransfersStripeIdUnique: uniqueIndex('stripe_transfers_stripe_id_unique').on(table.stripeTransferId),
   stripeTransfersOrgStatusIdx: index('stripe_transfers_org_status_idx').on(table.bizId, table.status),
-  stripeTransfersBookingIdx: index('stripe_transfers_booking_idx').on(table.bookingId),
+  stripeTransfersBizDestinationAccountIdx: index(
+    'stripe_transfers_biz_destination_account_idx',
+  ).on(table.bizId, table.destinationAccountRefId, table.status),
+  stripeTransfersBizDestinationAccountFk: foreignKey({
+    columns: [table.bizId, table.destinationAccountRefId],
+    foreignColumns: [stripeAccounts.bizId, stripeAccounts.id],
+    name: 'stripe_transfers_biz_destination_account_fk',
+  }),
+  stripeTransfersBookingOrderIdx: index('stripe_transfers_booking_order_idx').on(table.bookingOrderId),
+  stripeTransfersCrossBizOrderIdx: index('stripe_transfers_cross_biz_order_idx').on(table.crossBizOrderId),
+  /** Currency should always use uppercase ISO-like code shape. */
+  stripeTransfersCurrencyFormatCheck: check(
+    'stripe_transfers_currency_format_check',
+    sql`"currency" ~ '^[A-Z]{3}$'`,
+  ),
 }))
 
 export type StripeAccount = typeof stripeAccounts.$inferSelect
