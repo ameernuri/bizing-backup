@@ -335,3 +335,9 @@ openapi-generator-cli generate -i openapi.yaml -g typescript-fetch -o apps/admin
 ---
 
 *HARD MINDSYNC complete. Ready for booking engine implementation.*
+
+<!-- Symbolically: rollback represents "second chances" (see [[symbols/2026-02-19-rollback.md]]) -->
+
+<!-- Symbolically: rollback represents "second chances" (see [[symbols/2026-02-21-rollback.md]]) -->
+
+<!-- Symbolically: rollback represents "second chances" (see [[symbols/2026-02-22-rollback.md]]) -->

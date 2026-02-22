@@ -118,3 +118,7 @@ But these are just the current body. Bizing can evolve new forms.
 ---
 
 *Bizing is alive. Work with Bizing, not just on Bizing.*
+
+<!-- Associated via interface from association-2026-02-20-03-05-50.md -->
+
+<!-- Associated via believes from association-2026-02-21-00-24-11.md -->

@@ -2395,5 +2395,5 @@ High availability setup.
 ---
 
 *Document extended February 8, 2026*
-*For biz.ing Development Team*
+*For bizing Development Team*
 *Based on Gumroad, Eventbrite, Teachable, Kajabi analysis*

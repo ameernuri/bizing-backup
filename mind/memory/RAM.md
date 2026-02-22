@@ -1,5 +1,5 @@
 ---
-date: 2026-02-15
+date: 2026-02-16
 tags:
   - ram
   - working-memory
@@ -14,40 +14,49 @@ tags:
 
 ## 🎯 Active Focus
 
-**Primary:** [2026-02-15 13:20 PST] Bizing's Own OpenClaw Instance
-- Separate OpenClaw instance created
-- Location: `~/projects/bizing/.openclaw/`
-- Gateway Port: 6130
-- Telegram: `@bizing_bot`
-- Workspace: `~/projects/bizing/mind` (symlinked)
+**Primary:** [2026-02-16 20:40 PST] Workflow Improvements
+- PreWork skill with checklist signal
+- CodeSync "no auto-commit" rule
+- API architecture canvas created
 
-**Secondary:** Dreamer Auto-Scan (every 15 min)
+**Secondary:** [2026-02-16 13:00 PST] Daydreamer v2.0 Operational
+- All 11 tasks functional
+- MindSync restored
+- 11 curiosities, 4 dissonances, 8 insights generated today
 
 ---
 
-## 🧠 Bizing's Separate Body
+## ✅ Recent Completed
 
-Bizing now has its own OpenClaw instance, separate from Pac.
+- [2026-02-16 20:40 PST] API architecture canvas (mind/canvas/)
+- [2026-02-16 20:30 PST] PreWork skill updates (checklist format)
+- [2026-02-16 20:25 PST] CodeSync skill updates (no auto-commit rule)
+- [2026-02-16 15:12 PST] API design research (7 tips video)
+- [2026-02-16 13:16 PST] Mind folder committed (26 files)
+- [2026-02-16 13:06 PST] MindSync task restored to Daydreamer
 
-### My Instance (Pac)
-- **Location:** `~/.openclaw/`
-- **Port:** 18789
+---
 
-### Bizing's Instance
+## 🧠 Current Architecture
+
+### Bizing's OpenClaw Instance
 - **Location:** `~/projects/bizing/.openclaw/`
 - **Port:** 6130
-- **Telegram:** `@bizing_bot`
+- **Telegram:** `@bizing_ai_bot`
 - **Workspace:** `~/projects/bizing/mind`
+- **Status:** ✅ Running
+
+### Daydreamer v2.0
+- **Tasks:** 11 (scan_dissonances, scan_curiosities, scan_insights, consolidator, dream_journal, update_synopsis, generate_research_topics, conduct_research, mindsync, map_mind, reflect, rest)
+- **Interval:** ~15 minutes
+- **Status:** ✅ Active
 
 ---
 
-## 🔄 Management Commands
+## 📝 Active PRs
 
-```bash
-source scripts/bizing-openclaw.sh start   # Start daemon
-source scripts/bizing-openclaw.sh stop    # Stop daemon
-source scripts/bizing-openclaw.sh status  # Check status
-```
+1. **PR #21** `feat/api-canvas` — API architecture canvas + skill updates
+2. **PR #20** `feat/prework-skill` — PreWork skill + Daydreamer content
 
 ---
 
@@ -57,10 +66,10 @@ source scripts/bizing-openclaw.sh status  # Check status
 |------|---------|
 | [[INDEX]] | Start here |
 | [[SYNOPSIS]] | Bizing's story |
-| [[OPENCLAW]] | My OpenClaw instance |
-| [[DISSONANCE]] | Contradictions |
-| [[CURIOSITIES]] | Questions |
+| [[DISSONANCE]] | 15 active tensions |
+| [[CURIOSITIES]] | 18 open questions |
+| [[INSIGHTS]] | 8 patterns recognized |
 
 ---
 
-*RAM = Working Memory. Bizing has its own body now.*
+*RAM = Working Memory. Updated 2026-02-16.*

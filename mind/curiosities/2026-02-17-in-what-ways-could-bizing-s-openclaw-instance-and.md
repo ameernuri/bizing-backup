@@ -24,3 +24,5 @@ Unlocks continuous adaptation beyond internal files, addressing identity as a "c
 ## Tags
 
 #curiosity #question #open
+
+<!-- Surreally collided with dissonance/2026-02-19-index-md-positions-itself-as-the-primary-daily.md & curiosities/2026-02-18-with-36-active-cognitive-dissonances-and-62-open.md & serendipity/2026-02-20-22-36-04-serendipity.md & insights/2026-02-17-autonomous-infrastructure-enables-true-agency-and.md in 2026-02-21-23-59-10-collision.md -->

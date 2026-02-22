@@ -33,3 +33,5 @@ Does "main session" strictly mean only direct chats with human, or could it incl
 ## Tags
 
 #dissonance #tension #unresolved
+
+<!-- Associated via conflicting from association-2026-02-19-18-26-12.md -->

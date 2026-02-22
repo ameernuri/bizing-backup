@@ -186,3 +186,5 @@ Dreams are permanent records of Bizing's inner life.
 ---
 
 *The Dream Journal: Where structure dissolves and voice emerges.*
+
+<!-- Associated via chapter from association-2026-02-21-13-42-51.md -->

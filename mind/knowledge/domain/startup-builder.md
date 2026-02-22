@@ -258,3 +258,7 @@ Bizing: "Marketplace model, service provider
 - [[../knowledge/api/index|API Documentation]]
 - [[../agents/startup-builder|Startup Builder Agent]]
 - [[../../symbiosis/index|Our Collaboration]]
+
+<!-- Symbolically: transaction represents "commitment and trust" (see [[symbols/2026-02-19-transaction.md]]) -->
+
+<!-- Symbolically: transaction represents "commitment and trust" (see [[symbols/2026-02-20-transaction.md]]) -->

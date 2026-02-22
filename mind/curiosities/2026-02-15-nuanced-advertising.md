@@ -14,3 +14,9 @@ This question is interesting because the API documentation mentions that each en
 ## Tags
 
 #curiosity #api #advertising #context
+
+<!-- Associated via business from association-2026-02-19-05-03-15.md -->
+
+<!-- Associated via business from association-2026-02-19-10-35-41.md -->
+
+<!-- Associated via information from association-2026-02-21-21-37-26.md -->

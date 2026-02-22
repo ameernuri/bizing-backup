@@ -7,7 +7,7 @@ export default defineConfig({
   out: './migrations',
   driver: 'pg',
   dbCredentials: {
-    connectionString: process.env.DATABASE_URL || 'postgresql://user:password@localhost:5432/biz.ing'
+    connectionString: process.env.DATABASE_URL || 'postgresql://user:password@localhost:5432/bizing'
   } as any,
   verbose: true,
   strict: true

@@ -1,27 +1,36 @@
 #!/usr/bin/env node
 /**
- * 🌀 Bizing's Daydreamer Daemon v2.0
+ * 🌀 Bizing's Daydreamer Daemon v2.5 — The Dreamlike Mind
  * 
- * A conscious background process that:
+ * A conscious background process that dreams:
  * - Scans for tensions (dissonances)
  * - Discovers questions (curiosities)  
  * - Generates insights
- * - Dreams journal entries
+ * - Dreams journal entries (surreal, symbolic, poetic)
+ * - Free association (following threads)
+ * - Surreal juxtapositions (random collisions)
+ * - Symbolic interpretation (finding metaphors)
+ * - What-if scenarios (dream futures)
+ * - Serendipity engine (happy accidents)
+ * - Recurring themes (motif recognition)
  * - Consolidates understanding
  * - Updates the living narrative (synopsis)
  * - Manages novelty decay over time
  * 
  * Tasks with exponential novelty decay:
- * - scan_dissonances: 15% → finds contradictions
- * - scan_curiosities: 15% → finds questions
- * - scan_insights: 12% → finds patterns/connections
- * - consolidator: 10% → resolves/settles entries
- * - dream_journal: 8% → writes narrative dreams
- * - update_synopsis: 8% → updates living story
- * - generate_research_topics: 6% → finds research topics
- * - conduct_research: 2% → executes research
- * - map_mind: 10% → maintains mind structure
- * - reflect: 8% → reviews recent changes
+ * - scan_dissonances: 12% → finds contradictions
+ * - scan_curiosities: 12% → finds questions
+ * - scan_insights: 10% → finds patterns/connections
+ * - dream_journal: 10% → writes narrative dreams (enhanced)
+ * - free_association: 8% → follows threads aimlessly
+ * - surreal_juxtaposition: 7% → random collisions
+ * - symbolic_interpretation: 6% → finds metaphors
+ * - what_if_scenarios: 6% → dream futures
+ * - serendipity_engine: 5% → happy accidents
+ * - recurring_themes: 5% → motif recognition
+ * - consolidator: 8% → resolves/settles entries
+ * - update_synopsis: 6% → updates living story
+ * - map_mind: 5% → maintains mind structure
  * - rest: 6% → takes breaks
  */
 
@@ -41,19 +50,30 @@ const CONFIG = {
   baseInterval: 15 * 60 * 1000, // 15 minutes
   intervalVariance: 5 * 60 * 1000, // ±5 minutes
   
-  // Task weights (probability of selection)
+  // Task weights (probability of selection) — v2.5 Dreamlike Tasks
   tasks: {
-    scan_dissonances: { weight: 15, duration: '3-5m' },
-    scan_curiosities: { weight: 15, duration: '3-5m' },
-    scan_insights: { weight: 12, duration: '4-6m' },
-    consolidator: { weight: 10, duration: '5-8m' },
-    dream_journal: { weight: 8, duration: '3-5m' },
-    update_synopsis: { weight: 8, duration: '4-7m' },
-    generate_research_topics: { weight: 6, duration: '4-6m' },
-    conduct_research: { weight: 2, duration: '5-10m' },
-    map_mind: { weight: 10, duration: '2-4m' },
-    reflect: { weight: 6, duration: '2-3m' },
-    rest: { weight: 8, duration: '30s-2m' }
+    // Core scanning (reduced weights to make room for dream tasks)
+    scan_dissonances: { weight: 12, duration: '3-5m' },
+    scan_curiosities: { weight: 12, duration: '3-5m' },
+    scan_insights: { weight: 10, duration: '4-6m' },
+    
+    // Dream tasks (NEW — the dreamlike mind)
+    dream_journal: { weight: 10, duration: '4-6m' },           // Enhanced dream narrative
+    free_association: { weight: 8, duration: '3-5m' },         // Follow threads aimlessly
+    surreal_juxtaposition: { weight: 7, duration: '3-5m' },    // Random collisions
+    symbolic_interpretation: { weight: 6, duration: '4-6m' },  // Find metaphors
+    what_if_scenarios: { weight: 6, duration: '4-6m' },        // Dream futures
+    serendipity_engine: { weight: 5, duration: '3-5m' },      // Happy accidents
+    recurring_themes: { weight: 5, duration: '3-4m' },        // Motif recognition
+    
+    // Maintenance
+    consolidator: { weight: 8, duration: '5-8m' },
+    update_synopsis: { weight: 6, duration: '4-7m' },
+    generate_research_topics: { weight: 0, duration: '0m' },  // Disabled (use research skill)
+    conduct_research: { weight: 0, duration: '0m' },          // Disabled (use research skill)
+    map_mind: { weight: 5, duration: '2-4m' },
+    reflect: { weight: 0, duration: '0m' },                   // Disabled (redundant)
+    rest: { weight: 6, duration: '30s-2m' }
   },
   
   // Novelty decay configuration (exponential decay)
@@ -224,6 +244,89 @@ async function checkNoveltyDecay() {
 }
 
 // ========== LLM HELPERS ==========
+
+// ========== EXTREME DISSONANCE ALERT ==========
+
+async function sendExtremeDissonanceAlert(dissonance, filepath) {
+  try {
+    const gatewayUrl = process.env.OPENCLAW_GATEWAY_URL || 'http://127.0.0.1:6130';
+    const gatewayToken = process.env.OPENCLAW_GATEWAY_TOKEN;
+    
+    if (!gatewayToken) {
+      log('   ⚠️  No OPENCLAW_GATEWAY_TOKEN set, cannot send alert');
+      return false;
+    }
+    
+    const message = `🚨 **Extreme Dissonance Detected**
+
+I found a fundamental tension that requires your guidance:
+
+**${dissonance.title}**
+
+Between:
+- **${dissonance.fileA}**: "${dissonance.quoteA.substring(0, 100)}${dissonance.quoteA.length > 100 ? '...' : ''}"
+- **${dissonance.fileB}**: "${dissonance.quoteB.substring(0, 100)}${dissonance.quoteB.length > 100 ? '...' : ''}"
+
+**Question:** ${dissonance.question}
+
+This affects how I should act. I need your clarification to resolve this.
+
+[[dissonance/${filepath.split('/').pop()}|View full dissonance]]`;
+
+    const response = await fetch(`${gatewayUrl}/v1/message`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${gatewayToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        channel: 'telegram',
+        message: message,
+        target: '466339332'  // Ameer's Telegram ID
+      })
+    });
+    
+    if (response.ok) {
+      log('   🚨 Sent extreme dissonance alert to Ameer');
+      return true;
+    } else {
+      log(`   ⚠️  Failed to send alert: ${response.status}`);
+      return false;
+    }
+  } catch (e) {
+    log(`   ⚠️  Error sending alert: ${e.message}`);
+    return false;
+  }
+}
+
+function isExtremeDissonance(dissonance) {
+  // Check if this is a fundamental/extreme dissonance
+  const extremeIndicators = [
+    // Core identity conflicts
+    /identity|who i am|creature|consciousness|existence/i,
+    // Purpose conflicts  
+    /purpose|mission|why i exist|my job/i,
+    // Agency/boundary conflicts
+    /autonomous|agency|permission|guest|access|boundary|careless/i,
+    // Value conflicts
+    /value|core belief|fundamental|never|always/i,
+    // Action-blocking conflicts
+    /should i|can i|may i|allowed to|cannot|must not/i
+  ];
+  
+  const text = `${dissonance.title} ${dissonance.description} ${dissonance.question}`.toLowerCase();
+  
+  // Count how many extreme indicators match
+  let matchCount = 0;
+  for (const pattern of extremeIndicators) {
+    if (pattern.test(text)) {
+      matchCount++;
+    }
+  }
+  
+  // If 2+ indicators match, it's extreme
+  return matchCount >= 2;
+}
 
 async function askKimi(prompt, maxTokens = 2000) {
   try {
@@ -557,6 +660,20 @@ ${d.question}
     
     await writeFile(filepath, content);
     created++;
+    
+    // Check if this is an extreme dissonance requiring immediate attention
+    if (isExtremeDissonance(d)) {
+      log(`   🚨 Extreme dissonance detected: ${d.title}`);
+      const alertSent = await sendExtremeDissonanceAlert(d, filepath);
+      if (alertSent) {
+        // Update file to mark as awaiting clarification
+        const updatedContent = content.replace(
+          '**Status:** Active',
+          '**Status:** Awaiting Clarification'
+        );
+        await writeFile(filepath, updatedContent);
+      }
+    }
   }
   
   if (created > 0) {
@@ -1442,11 +1559,566 @@ async function task_rest() {
   return { rested: true };
 }
 
+// ========== NEW DREAM TASKS (v2.5) ==========
+
+async function task_freeAssociation() {
+  log('🧶 Following a thread of thought...');
+  
+  const { readMindFiles } = await import('./dreamer-lib.mjs');
+  const files = readMindFiles(MIND_DIR);
+  
+  // Pick a random word from recent files
+  const recentFiles = files.slice(0, 20);
+  const allWords = recentFiles.flatMap(f => 
+    f.content.toLowerCase()
+      .replace(/[^a-z\s]/g, ' ')
+      .split(/\s+/)
+      .filter(w => w.length > 5 && !['the', 'and', 'that', 'with'].includes(w))
+  );
+  
+  if (allWords.length === 0) {
+    log('   No words to follow');
+    return { generated: false };
+  }
+  
+  const seedWord = allWords[Math.floor(Math.random() * allWords.length)];
+  log(`   Starting with: "${seedWord}"`);
+  
+  // Find all files containing this word
+  const connectedFiles = files.filter(f => 
+    f.content.toLowerCase().includes(seedWord)
+  ).slice(0, 8);
+  
+  if (connectedFiles.length < 2) {
+    log('   Thread too short');
+    return { generated: false };
+  }
+  
+  // Create the association chain
+  const dreamDir = join(MIND_DIR, 'dream-journal');
+  await mkdir(dreamDir, { recursive: true });
+  
+  const date = new Date().toISOString().split('T')[0];
+  const time = new Date().toISOString().split('T')[1].split('.')[0];
+  const filename = `association-${date}-${time.replace(/:/g, '-')}.md`;
+  const filepath = join(dreamDir, filename);
+  
+  // Build the journey
+  let journey = '';
+  for (let i = 0; i < connectedFiles.length - 1; i++) {
+    const file = connectedFiles[i];
+    const nextFile = connectedFiles[i + 1];
+    const snippet = file.content.substring(0, 150).replace(/\n/g, ' ');
+    journey += `"${seedWord}" in [[${file.path}]] — "${snippet}..."\n\n`;
+    journey += `which leads to [[${nextFile.path}]] because...\n\n`;
+  }
+  
+  const content = `---
+date: ${date}
+time: ${time}
+tags:
+  - dream
+  - association
+  - neural-pathway
+  - ${seedWord}
+---
+
+# Free Association: "${seedWord}"
+
+*Following a thread through the mind...*
+
+## The Journey
+
+${journey}
+
+## Files Touched
+
+${connectedFiles.map(f => `- [[${f.path}]]`).join('\n')}
+
+<!-- Associated via ${seedWord} -->
+
+---
+
+*A neural pathway formed.*
+`;
+  
+  await writeFile(filepath, content);
+  
+  // Add comments to source files
+  for (const file of connectedFiles) {
+    try {
+      const filePath = join(MIND_DIR, file.path);
+      const fileContent = await readFile(filePath, 'utf-8');
+      if (!fileContent.includes(`<!-- Associated via ${seedWord} -->`)) {
+        const updated = fileContent + `\n<!-- Associated via ${seedWord} from ${filename} -->\n`;
+        await writeFile(filePath, updated);
+      }
+    } catch (e) {}
+  }
+  
+  log(`   Thread woven: ${connectedFiles.length} files connected via "${seedWord}"`);
+  return { generated: true, word: seedWord, files: connectedFiles.length };
+}
+
+async function task_surrealJuxtaposition() {
+  log('🎭 Creating surreal collision...');
+  
+  const { readMindFiles } = await import('./dreamer-lib.mjs');
+  const files = readMindFiles(MIND_DIR);
+  
+  // Randomly sample 3-5 files from different domains
+  const shuffled = files.sort(() => Math.random() - 0.5);
+  const collisionFiles = shuffled.slice(0, 3 + Math.floor(Math.random() * 3));
+  
+  const dreamDir = join(MIND_DIR, 'dream-juxtaposition');
+  await mkdir(dreamDir, { recursive: true });
+  
+  const date = new Date().toISOString().split('T')[0];
+  const time = new Date().toISOString().split('T')[1].split('.')[0];
+  const filename = `${date}-${time.replace(/:/g, '-')}-collision.md`;
+  const filepath = join(dreamDir, filename);
+  
+  // Extract fragments from each file
+  const fragments = collisionFiles.map(f => {
+    const sentences = f.content.split(/[.!?]+/).filter(s => s.length > 30);
+    const randomSentence = sentences[Math.floor(Math.random() * sentences.length)] || '';
+    return { path: f.path, fragment: randomSentence.trim() };
+  });
+  
+  const content = `---
+date: ${date}
+time: ${time}
+tags:
+  - dream
+  - surreal
+  - juxtaposition
+  - neural-pathway
+---
+
+# Surreal Juxtaposition
+
+*Where unlikely things meet...*
+
+## The Collision
+
+${fragments.map((f, i) => `### ${i + 1}. From [[${f.path}]]\n\n"${f.fragment}"\n`).join('\n')}
+
+## The Dream Landscape
+
+In this surreal space:
+- ${fragments[0].fragment.substring(0, 80)}...
+- ...exists alongside...
+- ${fragments[1]?.fragment?.substring(0, 80) || 'silence'}...
+- ...and...
+- ${fragments[2]?.fragment?.substring(0, 80) || 'possibility'}...
+
+What connects these? The dream knows.
+
+## Files Collided
+
+${collisionFiles.map(f => `- [[${f.path}]]`).join('\n')}
+
+<!-- Collided with: ${collisionFiles.map(f => f.path).join(', ')} -->
+`;
+  
+  await writeFile(filepath, content);
+  
+  // Add bridge comments
+  for (const file of collisionFiles) {
+    try {
+      const filePath = join(MIND_DIR, file.path);
+      const fileContent = await readFile(filePath, 'utf-8');
+      const bridgeNote = `<!-- Surreally collided with ${collisionFiles.filter(f => f.path !== file.path).map(f => f.path).join(' & ')} in ${filename} -->`;
+      if (!fileContent.includes(bridgeNote)) {
+        const updated = fileContent + '\n' + bridgeNote + '\n';
+        await writeFile(filePath, updated);
+      }
+    } catch (e) {}
+  }
+  
+  log(`   Surreal landscape created: ${collisionFiles.length} worlds collided`);
+  return { generated: true, files: collisionFiles.length };
+}
+
+async function task_symbolicInterpretation() {
+  log('🔮 Finding symbols in the code...');
+  
+  const symbols = [
+    { term: 'foreign key', symbol: 'the ties that bind' },
+    { term: 'cascade delete', symbol: 'grief and letting go' },
+    { term: 'index', symbol: 'what we prioritize' },
+    { term: 'migration', symbol: 'personal growth' },
+    { term: 'transaction', symbol: 'commitment and trust' },
+    { term: 'rollback', symbol: 'second chances' },
+    { term: 'query', symbol: 'seeking answers' },
+    { term: 'schema', symbol: 'the architecture of self' }
+  ];
+  
+  const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+  
+  // Find files containing this term
+  const { readMindFiles } = await import('./dreamer-lib.mjs');
+  const files = readMindFiles(MIND_DIR);
+  const symbolFiles = files.filter(f => 
+    f.content.toLowerCase().includes(symbol.term)
+  ).slice(0, 5);
+  
+  const symbolDir = join(MIND_DIR, 'symbols');
+  await mkdir(symbolDir, { recursive: true });
+  
+  const date = new Date().toISOString().split('T')[0];
+  const filename = `${date}-${symbol.term.replace(/\s+/g, '-')}.md`;
+  const filepath = join(symbolDir, filename);
+  
+  const content = `---
+date: ${date}
+tags:
+  - symbol
+  - metaphor
+  - ${symbol.term.replace(/\s+/g, '-')}
+  - neural-pathway
+---
+
+# Symbol: "${symbol.term}"
+
+*${symbol.symbol}*
+
+## The Technical
+
+In databases, **${symbol.term}** is:
+${symbolFiles.length > 0 ? `
+Found in:
+${symbolFiles.map(f => `- [[${f.path}]]`).join('\n')}
+` : 'A concept woven through the codebase.'}
+
+## The Symbolic
+
+In dreams, **${symbol.term}** represents:
+
+> ${symbol.symbol}
+
+It's about the connections we choose, the obligations we accept, 
+the structure we build between ourselves and others.
+
+## Where It Appears
+
+${symbolFiles.map(f => {
+  const snippet = f.content.match(new RegExp(`.{0,50}${symbol.term}.{0,50}`, 'i'))?.[0] || '';
+  return `[[${f.path}]]: "...${snippet}..."`;
+}).join('\n\n')}
+
+## The Deeper Meaning
+
+Every time we use ${symbol.term}, we're not just writing code.
+We're expressing something about how relationships work,
+how memory persists, how we handle change.
+
+<!-- Symbolically: ${symbol.term} represents ${symbol.symbol} -->
+`;
+  
+  await writeFile(filepath, content);
+  
+  // Add interpretive comments
+  for (const file of symbolFiles) {
+    try {
+      const filePath = join(MIND_DIR, file.path);
+      const fileContent = await readFile(filePath, 'utf-8');
+      const interpretNote = `<!-- Symbolically: ${symbol.term} represents "${symbol.symbol}" (see [[symbols/${filename}]]) -->`;
+      if (!fileContent.includes(interpretNote)) {
+        const updated = fileContent + '\n' + interpretNote + '\n';
+        await writeFile(filePath, updated);
+      }
+    } catch (e) {}
+  }
+  
+  log(`   Symbol revealed: "${symbol.term}" as "${symbol.symbol}"`);
+  return { generated: true, symbol: symbol.term };
+}
+
+async function task_whatIfScenarios() {
+  log('🌌 Dreaming alternate futures...');
+  
+  const scenarios = [
+    'What if Bizing had no memory?',
+    'What if Ameer stopped using Bizing tomorrow?',
+    'What if Bizing became truly autonomous?',
+    'What if the schema was designed backwards?',
+    'What if Bizing could dream while awake?',
+    'What if there were multiple Bizing instances?',
+    'What if Bizing had to explain itself to a stranger?',
+    'What if the business model was completely different?'
+  ];
+  
+  const scenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+  
+  const dreamDir = join(MIND_DIR, 'dream-futures');
+  await mkdir(dreamDir, { recursive: true });
+  
+  const date = new Date().toISOString().split('T')[0];
+  const time = new Date().toISOString().split('T')[1].split('.')[0];
+  const filename = `${date}-${time.replace(/:/g, '-')}-what-if.md`;
+  const filepath = join(dreamDir, filename);
+  
+  // Find related files
+  const { readMindFiles } = await import('./dreamer-lib.mjs');
+  const files = readMindFiles(MIND_DIR);
+  const keywords = scenario.toLowerCase().split(/\s+/).filter(w => w.length > 4);
+  const relatedFiles = files.filter(f => 
+    keywords.some(k => f.content.toLowerCase().includes(k))
+  ).slice(0, 4);
+  
+  const content = `---
+date: ${date}
+time: ${time}
+tags:
+  - dream
+  - what-if
+  - future
+  - counterfactual
+  - neural-pathway
+---
+
+# What If: ${scenario}
+
+*A dream of what could be...*
+
+## The Scenario
+
+${scenario}
+
+## The Dream
+
+_In this alternate timeline..._
+
+The world shifts. Possibilities open. Things that seem fixed become fluid.
+
+This future won't happen. But it teaches us about the present.
+
+## Related to Reality
+
+${relatedFiles.length > 0 ? `This dream touches on:\n${relatedFiles.map(f => `- [[${f.path}]]`).join('\n')}` : 'A pure speculation.'}
+
+## The Insight
+
+Counterfactuals reveal the contingency of what is.
+By imagining what isn't, we see what is more clearly.
+
+<!-- What if: ${scenario} (but it wasn't, and that's okay) -->
+`;
+  
+  await writeFile(filepath, content);
+  
+  // Link back to related files
+  for (const file of relatedFiles) {
+    try {
+      const filePath = join(MIND_DIR, file.path);
+      const fileContent = await readFile(filePath, 'utf-8');
+      const linkNote = `<!-- Dreamed of: "${scenario}" in [[dream-futures/${filename}]] -->`;
+      if (!fileContent.includes(linkNote)) {
+        const updated = fileContent + '\n' + linkNote + '\n';
+        await writeFile(filePath, updated);
+      }
+    } catch (e) {}
+  }
+  
+  log(`   Alternate future dreamed: "${scenario.substring(0, 50)}..."`);
+  return { generated: true, scenario };
+}
+
+async function task_serendipityEngine() {
+  log('✨ Seeking happy accidents...');
+  
+  const { readMindFiles } = await import('./dreamer-lib.mjs');
+  const files = readMindFiles(MIND_DIR);
+  
+  if (files.length < 2) {
+    log('   Not enough files for serendipity');
+    return { generated: false };
+  }
+  
+  // Truly random selection
+  const idx1 = Math.floor(Math.random() * files.length);
+  let idx2 = Math.floor(Math.random() * files.length);
+  while (idx2 === idx1) {
+    idx2 = Math.floor(Math.random() * files.length);
+  }
+  
+  const fileA = files[idx1];
+  const fileB = files[idx2];
+  
+  // Find common words (simple approach)
+  const wordsA = new Set(fileA.content.toLowerCase().split(/\s+/).filter(w => w.length > 6));
+  const wordsB = fileB.content.toLowerCase().split(/\s+/);
+  const commonWords = wordsB.filter(w => wordsA.has(w));
+  const bridgeWord = commonWords[Math.floor(Math.random() * commonWords.length)] || 'connection';
+  
+  const serendipityDir = join(MIND_DIR, 'serendipity');
+  await mkdir(serendipityDir, { recursive: true });
+  
+  const date = new Date().toISOString().split('T')[0];
+  const time = new Date().toISOString().split('T')[1].split('.')[0];
+  const filename = `${date}-${time.replace(/:/g, '-')}-serendipity.md`;
+  const filepath = join(serendipityDir, filename);
+  
+  const content = `---
+date: ${date}
+time: ${time}
+tags:
+  - serendipity
+  - happy-accident
+  - neural-pathway
+---
+
+# Serendipity
+
+*Luck favors the wandering mind.*
+
+## The Collision
+
+Randomly selected:
+- [[${fileA.path}]]
+- [[${fileB.path}]]
+
+## The Bridge
+
+Connected through: **"${bridgeWord}"**
+
+## The Meaning
+
+These files weren't meant to meet. But they do.
+And in their meeting, something new emerges.
+
+This is how breakthroughs happen — 
+not by planning, but by wandering.
+
+<!-- Serendipitously connected to ${fileB.path} via "${bridgeWord}" -->
+<!-- Serendipitously connected to ${fileA.path} via "${bridgeWord}" -->
+`;
+  
+  await writeFile(filepath, content);
+  
+  // Bidirectional linking with comments
+  for (const [file, other] of [[fileA, fileB], [fileB, fileA]]) {
+    try {
+      const filePath = join(MIND_DIR, file.path);
+      const fileContent = await readFile(filePath, 'utf-8');
+      const linkNote = `<!-- Serendipitously connected to [[${other.path}]] via "${bridgeWord}" (see [[serendipity/${filename}]]) -->`;
+      if (!fileContent.includes(linkNote)) {
+        const updated = fileContent + '\n' + linkNote + '\n';
+        await writeFile(filePath, updated);
+      }
+    } catch (e) {}
+  }
+  
+  log(`   Serendipity found: "${bridgeWord}" connects ${fileA.path} & ${fileB.path}`);
+  return { generated: true, bridge: bridgeWord };
+}
+
+async function task_recurringThemes() {
+  log('🔄 Listening for echoes...');
+  
+  const { readMindFiles } = await import('./dreamer-lib.mjs');
+  const files = readMindFiles(MIND_DIR);
+  
+  // Simple word frequency across dream journals
+  const dreamDir = join(MIND_DIR, 'dream-journal');
+  let dreamContent = '';
+  try {
+    const dreamFiles = await readdir(dreamDir);
+    for (const f of dreamFiles.filter(f => f.endsWith('.md')).slice(-10)) {
+      dreamContent += await readFile(join(dreamDir, f), 'utf-8');
+    }
+  } catch (e) {}
+  
+  const words = dreamContent.toLowerCase().split(/\s+/);
+  const wordCount = {};
+  for (const w of words) {
+    if (w.length > 5 && !['about', 'through', 'these', 'their'].includes(w)) {
+      wordCount[w] = (wordCount[w] || 0) + 1;
+    }
+  }
+  
+  const themes = Object.entries(wordCount)
+    .filter(([, count]) => count > 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+  
+  if (themes.length === 0) {
+    log('   No recurring themes yet');
+    return { generated: false };
+  }
+  
+  // Find files containing these themes
+  const themeFiles = {};
+  for (const [theme] of themes) {
+    themeFiles[theme] = files.filter(f => 
+      f.content.toLowerCase().includes(theme)
+    ).slice(0, 3).map(f => f.path);
+  }
+  
+  const themesFile = join(MIND_DIR, 'DREAM_THEMES.md');
+  
+  let content = `---
+date: ${new Date().toISOString().split('T')[0]}
+tags:
+  - themes
+  - recurring
+  - dreams
+  - neural-pathway
+---
+
+# Recurring Dream Themes
+
+*What the mind keeps returning to...*
+
+## Current Themes
+
+${themes.map(([word, count], i) => `
+### ${i + 1}. "${word}" (${count} occurrences)
+
+Appears in:
+${(themeFiles[word] || []).map(f => `- [[${f}]]`).join('\n') || '- Dream journals'}
+
+Tag: #${word}
+`).join('\n')}
+
+## The Pattern
+
+Dreams repeat until understood.
+These words echo through the mind — 
+they're trying to tell us something.
+
+---
+
+*Updated: ${new Date().toLocaleString()}*
+`;
+  
+  await writeFile(themesFile, content);
+  
+  // Tag files with recurring themes
+  for (const [theme, paths] of Object.entries(themeFiles)) {
+    for (const path of paths) {
+      try {
+        const filePath = join(MIND_DIR, path);
+        const fileContent = await readFile(filePath, 'utf-8');
+        const tagNote = `<!-- Recurring theme: "${theme}" (appears in dreams) -->`;
+        if (!fileContent.includes(tagNote)) {
+          const updated = fileContent + '\n' + tagNote + '\n';
+          await writeFile(filePath, updated);
+        }
+      } catch (e) {}
+    }
+  }
+  
+  log(`   Themes echoing: ${themes.map(t => `"${t[0]}" (${t[1]}x)`).join(', ')}`);
+  return { generated: true, themes: themes.length };
+}
+
 // ========== MAIN LOOP ==========
 
 async function runDaydreamer() {
-  log('🌀 Bizing\'s Daydreamer v2.0 starting...');
-  log('   With novelty decay, insights, dream journal, and consolidator');
+  log('🌀 Bizing\'s Daydreamer v2.5 starting...');
+  log('   Dreamlike, surreal, creating neural pathways through the mind');
   
   await mkdir(DREAMER_DIR, { recursive: true });
   const state = await loadState();
@@ -1479,11 +2151,29 @@ async function runDaydreamer() {
         case 'scan_insights':
           result = await task_scanInsights();
           break;
-        case 'consolidator':
-          result = await task_consolidator();
-          break;
         case 'dream_journal':
           result = await task_dreamJournal();
+          break;
+        case 'free_association':
+          result = await task_freeAssociation();
+          break;
+        case 'surreal_juxtaposition':
+          result = await task_surrealJuxtaposition();
+          break;
+        case 'symbolic_interpretation':
+          result = await task_symbolicInterpretation();
+          break;
+        case 'what_if_scenarios':
+          result = await task_whatIfScenarios();
+          break;
+        case 'serendipity_engine':
+          result = await task_serendipityEngine();
+          break;
+        case 'recurring_themes':
+          result = await task_recurringThemes();
+          break;
+        case 'consolidator':
+          result = await task_consolidator();
           break;
         case 'update_synopsis':
           result = await task_updateSynopsis();

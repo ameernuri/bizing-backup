@@ -1,5 +1,5 @@
 import { index, uniqueIndex } from 'drizzle-orm/pg-core'
-import { boolean, jsonb, pgTable, uuid, varchar } from 'drizzle-orm/pg-core'
+import { boolean, jsonb, pgTable, varchar } from 'drizzle-orm/pg-core'
 import { createdAt, deletedAt, id, idRef, updatedAt } from './_common'
 import { lifecycleStatusEnum, locationTypeEnum } from './enums'
 import { bizes } from './bizes'
@@ -10,8 +10,8 @@ import { bizes } from './bizes'
  * Physical/virtual/mobile execution contexts under an biz.
  *
  * Relation notes:
- * - `services`, `pricing_rules`, `bookings`, and `calendars` can all scope to a
- *   location for per-branch behavior.
+ * - Services, offers, resources, and calendars can all scope to a location
+ *   for per-branch behavior.
  */
 export const locations = pgTable('locations', {
   id: id,
@@ -50,6 +50,7 @@ export const locations = pgTable('locations', {
   updatedAt: updatedAt,
   deletedAt: deletedAt,
 }, (table) => ({
+  locationsOrgIdUnique: uniqueIndex('locations_org_id_unique').on(table.bizId, table.id),
   locationsOrgSlugUnique: uniqueIndex('locations_org_slug_unique').on(table.bizId, table.slug),
   locationsOrgStatusIdx: index('locations_org_status_idx').on(table.bizId, table.status),
 }))

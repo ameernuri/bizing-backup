@@ -234,3 +234,5 @@ Read multiple chapters to identify:
 ---
 
 *The Synopsis: Every entity needs a story. This is Bizing's.*
+
+<!-- Associated via chapter from association-2026-02-21-13-42-51.md -->

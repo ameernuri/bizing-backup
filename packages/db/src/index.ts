@@ -13,19 +13,25 @@ export * from './schema/group_accounts'
 export * from './schema/memberships'
 export * from './schema/services'
 export * from './schema/products'
+export * from './schema/service_products'
+export * from './schema/biz_configs'
 export * from './schema/auth'
 export * from './schema/assets'
 export * from './schema/venues'
-export * from './schema/bookables'
-export * from './schema/scheduling'
-export * from './schema/pricing'
-export * from './schema/bookings'
-export * from './schema/booking_flows'
-export * from './schema/offerings'
-export * from './schema/commerce'
-export * from './schema/payments'
+export * from './schema/resources'
 export * from './schema/stripe'
-export * from './schema/operations'
+export * from './schema/social_graph'
+export * from './schema/ref_keys'
+/**
+ * Canonical booking architecture.
+ *
+ * v0 policy:
+ * - no backwards-compatibility shims
+ * - no duplicated legacy booking domains
+ * - all new API/domain work should use these tables directly
+ */
+export * from './schema/canonical'
+export * as schemaCanonical from './schema/canonical'
 
 import * as enumsSchema from './schema/enums'
 import * as bizesSchema from './schema/bizes'
@@ -35,21 +41,20 @@ import * as groupAccountsSchema from './schema/group_accounts'
 import * as membershipsSchema from './schema/memberships'
 import * as servicesSchema from './schema/services'
 import * as productsSchema from './schema/products'
+import * as serviceProductsSchema from './schema/service_products'
+import * as bizConfigsSchema from './schema/biz_configs'
 import * as authSchema from './schema/auth'
 import * as assetsSchema from './schema/assets'
 import * as venuesSchema from './schema/venues'
-import * as bookablesSchema from './schema/bookables'
-import * as schedulingSchema from './schema/scheduling'
-import * as pricingSchema from './schema/pricing'
-import * as bookingsSchema from './schema/bookings'
-import * as bookingFlowsSchema from './schema/booking_flows'
-import * as offeringsSchema from './schema/offerings'
-import * as commerceSchema from './schema/commerce'
-import * as paymentsSchema from './schema/payments'
+import * as resourcesSchema from './schema/resources'
 import * as stripeSchema from './schema/stripe'
-import * as operationsSchema from './schema/operations'
+import * as socialGraphSchema from './schema/social_graph'
+import * as canonicalSchemaModules from './schema/canonical'
 
-const schema = {
+/**
+ * Shared core models used by canonical booking domains.
+ */
+const schemaCore = {
   ...enumsSchema,
   ...bizesSchema,
   ...usersSchema,
@@ -58,19 +63,26 @@ const schema = {
   ...membershipsSchema,
   ...servicesSchema,
   ...productsSchema,
+  ...serviceProductsSchema,
+  ...bizConfigsSchema,
   ...authSchema,
   ...assetsSchema,
   ...venuesSchema,
-  ...bookablesSchema,
-  ...schedulingSchema,
-  ...pricingSchema,
-  ...bookingsSchema,
-  ...bookingFlowsSchema,
-  ...offeringsSchema,
-  ...commerceSchema,
-  ...paymentsSchema,
+  ...resourcesSchema,
   ...stripeSchema,
-  ...operationsSchema,
+  ...socialGraphSchema,
+}
+
+/**
+ * Unified active Drizzle schema registry.
+ *
+ * Order is intentional:
+ * 1) core shared models
+ * 2) canonical booking modules
+ */
+const schema = {
+  ...schemaCore,
+  ...canonicalSchemaModules,
 }
 
 const connectionString = process.env.DATABASE_URL
@@ -96,8 +108,10 @@ const dbPackage = {
   db,
   pool,
   checkDatabaseConnection,
-  bookings: bookingsSchema.bookings,
-  services: servicesSchema.services,
+  authSchema: authSchema.authSchema,
+  bizes: bizesSchema.bizes,
+  bookingOrders: canonicalSchemaModules.bookingOrders,
+  offers: canonicalSchemaModules.offers,
   users: usersSchema.users,
 }
 

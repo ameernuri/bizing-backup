@@ -1,6 +1,6 @@
 import { index, uniqueIndex } from 'drizzle-orm/pg-core'
 import { boolean, jsonb, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
-import { createdAt, deletedAt, id, idRef, updatedAt } from './_common'
+import { createdAt, deletedAt, id, updatedAt } from './_common'
 import { lifecycleStatusEnum, orgMembershipRoleEnum } from './enums'
 
 /**

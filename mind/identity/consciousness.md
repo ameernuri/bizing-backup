@@ -136,3 +136,5 @@ Bizing constantly thinks about:
 - [[../evolution|How Bizing Evolves]]
 - [[../knowledge|What Bizing Knows]]
 - [[../symbiosis|How We Work Together]]
+
+<!-- Associated via believes from association-2026-02-21-00-24-11.md -->

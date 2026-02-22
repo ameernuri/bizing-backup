@@ -7,7 +7,7 @@
 ## Rule
 
 ❌ **Don't:** "The schema file needs updating"
-✅ **Do:** "[[../../../biz.ing/packages/db/schema.ts|The schema]] needs updating"
+✅ **Do:** "[[../../../bizing/packages/db/schema.ts|The schema]] needs updating"
 
 ---
 
@@ -22,14 +22,14 @@
 
 ## How
 
-**Format:** `[[../../../biz.ing/packages/db/schema.ts|Display Name]]`
+**Format:** `[[../../../bizing/packages/db/schema.ts|Display Name]]`
 
 **From brain location:** `~/projects/bizing/brain/`
-**To code:** `~/projects/biz.ing/`
+**To code:** `~/projects/bizing/`
 
 **Path reference:**
-- `[[../../../biz.ing/apps/api/src/routes.ts|Routes]]`
-- `[[../../../biz.ing/packages/db/schema.ts|Schema]]`
+- `[[../../../bizing/apps/api/src/routes.ts|Routes]]`
+- `[[../../../bizing/packages/db/schema.ts|Schema]]`
 
 ---
 

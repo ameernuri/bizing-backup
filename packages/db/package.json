@@ -7,10 +7,11 @@
   "scripts": {
     "build": "tsc",
     "db:generate": "drizzle-kit generate:pg",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "bun scripts/migrate.ts",
     "db:push": "drizzle-kit push:pg",
-    "db:seed": "tsx scripts/seed.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:seed": "bun scripts/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:guard": "bun scripts/schema-guard.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.30.0",

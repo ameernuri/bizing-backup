@@ -24,3 +24,5 @@ INDEX.md, MAP.md, All files with wikilinks (e.g., AGENTS.md, IDENTITY.md, curios
 ## Tags
 
 #insight #pattern #connection
+
+<!-- Associated via mapping from association-2026-02-19-16-39-51.md -->

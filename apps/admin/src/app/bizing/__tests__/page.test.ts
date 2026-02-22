@@ -335,13 +335,13 @@ describe('Component Structure', () => {
 describe('API Integration', () => {
   describe('Expected API endpoints', () => {
     it('should call /api/v1/mind/activity for activity data', () => {
-      const activityEndpoint = 'http://localhost:6129/api/v1/mind/activity'
+      const activityEndpoint = '/api/v1/mind/activity'
       
       expect(activityEndpoint).toContain('/api/v1/mind/activity')
     })
 
     it('should call /api/v1/bizing/chat for messages', () => {
-      const chatEndpoint = 'http://localhost:6129/api/v1/bizing/chat'
+      const chatEndpoint = '/api/v1/bizing/chat'
       
       expect(chatEndpoint).toContain('/api/v1/bizing/chat')
     })

@@ -18,3 +18,7 @@
 ## Tags
 
 #curiosity #question #auto-detected
+
+<!-- Recurring theme: "[[synopsis.md]]" (appears in dreams) -->
+
+<!-- Associated via synopsis from association-2026-02-21-07-42-30.md -->

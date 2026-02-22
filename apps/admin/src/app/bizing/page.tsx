@@ -66,6 +66,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { apiUrl } from "@/lib/api";
 import ReactMarkdown from "react-markdown";
 
 /**
@@ -224,7 +225,7 @@ export default function BizingEntityPage() {
   useEffect(() => {
     async function fetchActivity() {
       try {
-        const res = await fetch("http://localhost:6129/api/v1/mind/activity");
+        const res = await fetch(apiUrl("/api/v1/mind/activity"));
         const data = await res.json();
         setActivity(data.activity || []);
       } catch (err) {
@@ -275,7 +276,7 @@ export default function BizingEntityPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:6129/api/v1/bizing/chat", {
+      const res = await fetch(apiUrl("/api/v1/bizing/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: userMessage.content }),

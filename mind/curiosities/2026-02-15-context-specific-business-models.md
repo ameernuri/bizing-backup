@@ -14,3 +14,11 @@ This question is interesting because the current business model is described as 
 ## Tags
 
 #curiosity #business-model #domain #innovation
+
+<!-- Associated via business from association-2026-02-19-05-03-15.md -->
+
+<!-- Associated via business from association-2026-02-19-10-35-41.md -->
+
+<!-- Associated via information from association-2026-02-21-21-37-26.md -->
+
+<!-- Associated via business from association-2026-02-21-22-29-35.md -->

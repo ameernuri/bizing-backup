@@ -1,4 +1,4 @@
-import { index, uniqueIndex } from 'drizzle-orm/pg-core'
+import { foreignKey, index, uniqueIndex } from 'drizzle-orm/pg-core'
 import { date, jsonb, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
 import { id, idRef, withAuditRefs } from './_common'
 import { sharedAccountMemberRoleEnum, sharedAccountTypeEnum, lifecycleStatusEnum } from './enums'
@@ -13,7 +13,7 @@ import { users } from './users'
  * - host side: company host staff pool and dispatch context
  *
  * Relationship map:
- * - Referenced by `bookings.group_account_id` for shared/group bookings.
+ * - Referenced by `booking_orders.group_account_id` for shared/group bookings.
  * - Referenced by `host_groups.group_account_id` for dispatch teams.
  * - Referenced by package/membership ownership tables for shared entitlements.
  */
@@ -30,8 +30,11 @@ export const groupAccounts = pgTable('group_accounts', {
   /** Primary contact anchor for notifications/escalations. */
   primaryContactUserId: idRef('primary_contact_user_id').references(() => users.id),
 
-  /** Company profile payload when `type=company` (license/contact/legal). */
-  companyInfo: jsonb('company_info').default({}),
+  /**
+   * Optional structured profile payload for account-type-specific fields.
+   * Example: family preferences, company legal/contact metadata, or group notes.
+   */
+  profile: jsonb('profile').default({}),
 
   /** Active/inactive status for eligibility in booking and billing workflows. */
   status: lifecycleStatusEnum('status').default('active').notNull(),
@@ -42,6 +45,11 @@ export const groupAccounts = pgTable('group_accounts', {
   /** Full audit timestamps + actor references. */
   ...withAuditRefs(() => users.id),
 }, (table) => ({
+  /** Composite key used by tenant-safe foreign keys from child tables. */
+  groupAccountsBizIdIdUnique: uniqueIndex('group_accounts_biz_id_id_unique').on(
+    table.bizId,
+    table.id,
+  ),
   groupAccountsOrgStatusIdx: index('group_accounts_org_status_idx').on(table.bizId, table.status),
   groupAccountsOrgNameIdx: index('group_accounts_org_name_idx').on(table.bizId, table.name),
 }))
@@ -88,6 +96,12 @@ export const groupAccountMembers = pgTable('group_account_members', {
 }, (table) => ({
   groupAccountMembersUnique: uniqueIndex('group_account_members_unique').on(table.bizId, table.groupAccountId, table.userId),
   groupAccountMembersOrgIdx: index('group_account_members_org_idx').on(table.bizId, table.groupAccountId),
+  /** Enforces membership rows stay inside the same tenant as the group account. */
+  groupAccountMembersBizGroupAccountFk: foreignKey({
+    columns: [table.bizId, table.groupAccountId],
+    foreignColumns: [groupAccounts.bizId, groupAccounts.id],
+    name: 'group_account_members_biz_group_account_fk',
+  }),
 }))
 
 export type GroupAccount = typeof groupAccounts.$inferSelect
@@ -95,30 +109,3 @@ export type NewGroupAccount = typeof groupAccounts.$inferInsert
 
 export type GroupAccountMember = typeof groupAccountMembers.$inferSelect
 export type NewGroupAccountMember = typeof groupAccountMembers.$inferInsert
-
-/** @deprecated Use `groupAccounts`. */
-export const sharedAccounts = groupAccounts
-/** @deprecated Use `groupAccountMembers`. */
-export const sharedAccountMembers = groupAccountMembers
-/** @deprecated Use `GroupAccount`. */
-export type SharedAccount = GroupAccount
-/** @deprecated Use `NewGroupAccount`. */
-export type NewSharedAccount = NewGroupAccount
-/** @deprecated Use `GroupAccountMember`. */
-export type SharedAccountMember = GroupAccountMember
-/** @deprecated Use `NewGroupAccountMember`. */
-export type NewSharedAccountMember = NewGroupAccountMember
-
-/** @deprecated Use `groupAccounts`. */
-export const parties = groupAccounts
-/** @deprecated Use `groupAccountMembers`. */
-export const partyMembers = groupAccountMembers
-
-/** @deprecated Use `GroupAccount`. */
-export type Party = GroupAccount
-/** @deprecated Use `NewGroupAccount`. */
-export type NewParty = NewGroupAccount
-/** @deprecated Use `GroupAccountMember`. */
-export type PartyMember = GroupAccountMember
-/** @deprecated Use `NewGroupAccountMember`. */
-export type NewPartyMember = NewGroupAccountMember

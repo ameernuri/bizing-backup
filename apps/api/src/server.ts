@@ -2,11 +2,12 @@ import 'dotenv/config'
 import { serve } from '@hono/node-server'
 import { cors } from 'hono/cors'
 import { desc, eq, sql } from 'drizzle-orm'
-import { v4 as uuidv4 } from 'uuid'
+import { getTableConfig } from 'drizzle-orm/pg-core'
 import { OpenAPIHono, z } from '@hono/zod-openapi'
 import { readFileSync, existsSync, readdirSync } from 'fs'
 import { join } from 'path'
-import dbPackage from '@biz.ing/db'
+import dbPackage from '@bizing/db'
+import { auth } from './auth.js'
 import { chatWithLLM, createBizingSystemPrompt } from './services/llm.js'
 import { getCompactMindState, getMindFile } from './services/mind-api.js'
 import { getCachedMindMap, searchMindDynamic, getMindStructure, listAllFiles, exploreDirectory } from './services/mind-map.js'
@@ -14,13 +15,210 @@ import { semanticSearch, buildAndCacheEmbeddings, getEmbeddingStats, isEmbedding
 import { searchKnowledgeBase, getKnowledgeEntry, getEntriesByType, getKnowledgeStats } from './services/mind-knowledge.js'
 import { getFileCatalog, searchCatalog, getCatalogStats } from './services/mind-catalog.js'
 
-const { db, bookings, services, users } = dbPackage
+const { db, bookingOrders, offers, users } = dbPackage
 
 // ============================================
 // Constants
 // ============================================
 
 const MIND_DIR = join(process.cwd(), '..', '..', 'mind')
+
+type SchemaRelationshipType = '1:N' | '1:1' | 'N:1'
+
+interface SchemaGraphColumn {
+  name: string
+  type: string
+  nullable: boolean
+  primaryKey: boolean
+}
+
+interface SchemaGraphRelationship {
+  type: SchemaRelationshipType
+  to: string
+  field: string
+  description: string
+}
+
+interface SchemaGraphEntity {
+  name: string
+  tableName: string
+  columns: SchemaGraphColumn[]
+  relationships: SchemaGraphRelationship[]
+}
+
+interface SchemaGraphNode {
+  id: string
+  type: 'entityNode'
+  position: { x: number; y: number }
+  data: { entity: SchemaGraphEntity }
+}
+
+interface SchemaGraphEdge {
+  id: string
+  source: string
+  target: string
+  sourceHandle: string
+  targetHandle: string
+  label: string
+  type: 'smoothstep'
+  animated: boolean
+}
+
+interface SchemaGraphSummary {
+  totalEntities: number
+  totalColumns: number
+  totalRelationships: number
+  totalPrimaryKeys: number
+}
+
+interface SchemaGraphResponse {
+  entities: SchemaGraphEntity[]
+  nodes: SchemaGraphNode[]
+  edges: SchemaGraphEdge[]
+  summary: SchemaGraphSummary
+}
+
+let schemaGraphCache: SchemaGraphResponse | null = null
+
+function toEntityName(tableName: string): string {
+  return tableName
+    .split('_')
+    .filter(Boolean)
+    .map((segment) => segment[0].toUpperCase() + segment.slice(1))
+    .join(' ')
+}
+
+function readTableConfig(value: unknown): ReturnType<typeof getTableConfig> | null {
+  try {
+    return getTableConfig(value as never)
+  } catch {
+    return null
+  }
+}
+
+function buildSchemaGraph(): SchemaGraphResponse {
+  if (schemaGraphCache) {
+    return schemaGraphCache
+  }
+
+  const byTableName = new Map<string, ReturnType<typeof getTableConfig>>()
+  const fullSchema = ((db as unknown as { _: { fullSchema?: Record<string, unknown> } })._?.fullSchema ??
+    {}) as Record<string, unknown>
+  for (const value of Object.values(fullSchema)) {
+    const config = readTableConfig(value)
+    if (!config || !config.name || byTableName.has(config.name)) {
+      continue
+    }
+    byTableName.set(config.name, config)
+  }
+
+  const tableNames = Array.from(byTableName.keys()).sort((a, b) => a.localeCompare(b))
+  const outgoing = new Map<string, SchemaGraphRelationship[]>()
+  const incoming = new Map<string, SchemaGraphRelationship[]>()
+  const edges: SchemaGraphEdge[] = []
+
+  for (const tableName of tableNames) {
+    const config = byTableName.get(tableName)
+    if (!config) continue
+
+    config.foreignKeys.forEach((foreignKey, fkIndex) => {
+      const reference = foreignKey.reference()
+      const foreignTable = readTableConfig(reference.foreignTable)
+      if (!foreignTable) return
+
+      const localColumnNames = reference.columns.map((column) => column.name)
+      const foreignColumnNames = reference.foreignColumns.map((column) => column.name)
+      const localFields = localColumnNames.join(', ')
+      const foreignFields = foreignColumnNames.join(', ')
+      const outgoingRelationship: SchemaGraphRelationship = {
+        type: 'N:1',
+        to: toEntityName(foreignTable.name),
+        field: localFields,
+        description: `${tableName}.${localFields} → ${foreignTable.name}.${foreignFields}`,
+      }
+      const incomingRelationship: SchemaGraphRelationship = {
+        type: '1:N',
+        to: toEntityName(tableName),
+        field: foreignFields,
+        description: `Referenced by ${tableName}.${localFields}`,
+      }
+
+      outgoing.set(tableName, [...(outgoing.get(tableName) ?? []), outgoingRelationship])
+      incoming.set(foreignTable.name, [
+        ...(incoming.get(foreignTable.name) ?? []),
+        incomingRelationship,
+      ])
+
+      const edgeIdSeed =
+        reference.name ??
+        `${tableName}_${foreignTable.name}_${localColumnNames.join('_')}_${fkIndex}`
+      edges.push({
+        id: `fk_${edgeIdSeed}`.replace(/[^a-zA-Z0-9_:.-]/g, '_'),
+        source: tableName,
+        target: foreignTable.name,
+        sourceHandle: 'source-1',
+        targetHandle: 'target-1',
+        label: 'N:1',
+        type: 'smoothstep',
+        animated: false,
+      })
+    })
+  }
+
+  const entities: SchemaGraphEntity[] = tableNames.map((tableName) => {
+    const config = byTableName.get(tableName)!
+    const columns: SchemaGraphColumn[] = config.columns.map((column) => ({
+      name: column.name,
+      type: typeof column.getSQLType === 'function' ? column.getSQLType() : column.columnType,
+      nullable: !column.notNull,
+      primaryKey: column.primary,
+    }))
+
+    return {
+      name: toEntityName(tableName),
+      tableName,
+      columns,
+      relationships: [...(outgoing.get(tableName) ?? []), ...(incoming.get(tableName) ?? [])],
+    }
+  })
+
+  const columnsPerRow = Math.max(1, Math.ceil(Math.sqrt(entities.length)))
+  const nodes: SchemaGraphNode[] = entities.map((entity, index) => {
+    const row = Math.floor(index / columnsPerRow)
+    const col = index % columnsPerRow
+    return {
+      id: entity.tableName,
+      type: 'entityNode',
+      position: {
+        x: 60 + col * 360,
+        y: 60 + row * 240,
+      },
+      data: { entity },
+    }
+  })
+
+  const summary: SchemaGraphSummary = {
+    totalEntities: entities.length,
+    totalColumns: entities.reduce((sum, entity) => sum + entity.columns.length, 0),
+    totalRelationships: edges.length,
+    totalPrimaryKeys: entities.reduce(
+      (sum, entity) => sum + entity.columns.filter((column) => column.primaryKey).length,
+      0,
+    ),
+  }
+
+  schemaGraphCache = {
+    entities,
+    nodes,
+    edges,
+    summary,
+  }
+
+  log(
+    `Schema graph cached: ${summary.totalEntities} entities, ${summary.totalColumns} columns, ${summary.totalRelationships} relationships`,
+  )
+  return schemaGraphCache
+}
 
 // ============================================
 // Logger
@@ -40,37 +238,17 @@ const app = new OpenAPIHono()
 // CORS
 app.use('/*', cors())
 
+// Better Auth endpoint handler
+app.on(['GET', 'POST'], '/api/auth/*', async (c) => {
+  return auth.handler(c.req.raw)
+})
+
 // Health check
 app.get('/health', (c) => {
   return c.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
     version: '0.1.0'
-  })
-})
-
-// ============================================
-// Auth Routes
-// ============================================
-
-app.post('/api/v1/auth/register', async (c) => {
-  const body = await c.req.json()
-  return c.json({
-    id: 'org_' + uuidv4().slice(0, 8),
-    name: body.name,
-    email: body.email,
-  }, 201)
-})
-
-app.post('/api/v1/auth/login', async (c) => {
-  const body = await c.req.json()
-  return c.json({
-    token: 'jwt_' + uuidv4().slice(0, 16),
-    user: {
-      id: 'user_' + uuidv4().slice(0, 8),
-      email: body.email,
-      name: 'Test User',
-    },
   })
 })
 
@@ -114,22 +292,21 @@ app.get('/api/v1/bookings', async (c) => {
     const [rows, countResult] = await Promise.all([
       db
         .select({
-          id: bookings.id,
-          customerName: bookings.customerName,
-          startTime: bookings.startTime,
-          status: bookings.status,
-          price: bookings.price,
-          serviceName: services.name,
+          id: bookingOrders.id,
+          startTime: bookingOrders.confirmedStartAt,
+          status: bookingOrders.status,
+          totalMinor: bookingOrders.totalMinor,
+          offerName: offers.name,
           customerFirstName: users.firstName,
           customerLastName: users.lastName,
         })
-        .from(bookings)
-        .leftJoin(services, eq(bookings.serviceId, services.id))
-        .leftJoin(users, eq(bookings.customerId, users.id))
-        .orderBy(desc(bookings.startTime))
+        .from(bookingOrders)
+        .leftJoin(offers, eq(bookingOrders.offerId, offers.id))
+        .leftJoin(users, eq(bookingOrders.customerUserId, users.id))
+        .orderBy(desc(bookingOrders.confirmedStartAt))
         .limit(limit)
         .offset(offset),
-      db.select({ count: sql<number>`count(*)` }).from(bookings),
+      db.select({ count: sql<number>`count(*)` }).from(bookingOrders),
     ])
 
     const data = rows.map((row) => {
@@ -137,11 +314,11 @@ app.get('/api/v1/bookings', async (c) => {
 
       return {
         id: row.id,
-        serviceName: row.serviceName || 'Unknown Service',
-        customerName: row.customerName || fallbackName || 'Unknown Customer',
+        serviceName: row.offerName || 'Unknown Offer',
+        customerName: fallbackName || 'Unknown Customer',
         date: row.startTime ? row.startTime.toISOString().slice(0, 10) : '',
-        status: (row.status || 'pending') as 'pending' | 'confirmed' | 'completed' | 'cancelled',
-        price: Number(row.price || 0),
+        status: row.status || 'draft',
+        price: Number(row.totalMinor || 0) / 100,
       }
     })
 
@@ -164,123 +341,13 @@ app.get('/api/v1/bookings', async (c) => {
 // ============================================
 
 app.get('/api/v1/schema/graph', (c) => {
-  return c.json({
-    entities: [
-      {
-        name: 'Booking',
-        tableName: 'bookings',
-        columns: [
-          { name: 'id', type: 'uuid', nullable: false, primaryKey: true },
-          { name: 'customerId', type: 'uuid', nullable: false, primaryKey: false },
-          { name: 'serviceId', type: 'uuid', nullable: false, primaryKey: false },
-          { name: 'date', type: 'timestamp', nullable: false, primaryKey: false },
-          { name: 'status', type: 'enum', nullable: false, primaryKey: false },
-          { name: 'price', type: 'decimal', nullable: false, primaryKey: false },
-        ],
-        relationships: [
-          { type: 'N:1', to: 'Customer', field: 'customerId', description: 'Booking belongs to customer' },
-          { type: 'N:1', to: 'Service', field: 'serviceId', description: 'Booking is for a service' },
-        ],
-      },
-      {
-        name: 'Customer',
-        tableName: 'customers',
-        columns: [
-          { name: 'id', type: 'uuid', nullable: false, primaryKey: true },
-          { name: 'name', type: 'varchar', nullable: false, primaryKey: false },
-          { name: 'email', type: 'varchar', nullable: false, primaryKey: false },
-          { name: 'phone', type: 'varchar', nullable: true, primaryKey: false },
-        ],
-        relationships: [
-          { type: '1:N', to: 'Booking', field: 'customerId', description: 'Customer has many bookings' },
-        ],
-      },
-      {
-        name: 'Service',
-        tableName: 'services',
-        columns: [
-          { name: 'id', type: 'uuid', nullable: false, primaryKey: true },
-          { name: 'name', type: 'varchar', nullable: false, primaryKey: false },
-          { name: 'description', type: 'text', nullable: true, primaryKey: false },
-          { name: 'price', type: 'decimal', nullable: false, primaryKey: false },
-          { name: 'duration', type: 'integer', nullable: false, primaryKey: false },
-        ],
-        relationships: [
-          { type: '1:N', to: 'Booking', field: 'serviceId', description: 'Service has many bookings' },
-        ],
-      },
-    ],
-    nodes: [
-      { 
-        id: 'Booking', 
-        type: 'entityNode', 
-        position: { x: 400, y: 100 }, 
-        data: { 
-          entity: {
-            name: 'Booking',
-            tableName: 'bookings',
-            columns: [
-              { name: 'id', type: 'uuid', nullable: false, primaryKey: true },
-              { name: 'customerId', type: 'uuid', nullable: false, primaryKey: false },
-              { name: 'serviceId', type: 'uuid', nullable: false, primaryKey: false },
-              { name: 'date', type: 'timestamp', nullable: false, primaryKey: false },
-              { name: 'status', type: 'enum', nullable: false, primaryKey: false },
-              { name: 'price', type: 'decimal', nullable: false, primaryKey: false },
-            ],
-            relationships: [
-              { type: 'N:1', to: 'Customer', field: 'customerId', description: 'Booking belongs to customer' },
-              { type: 'N:1', to: 'Service', field: 'serviceId', description: 'Booking is for a service' },
-            ],
-          }
-        } 
-      },
-      { 
-        id: 'Customer', 
-        type: 'entityNode', 
-        position: { x: 100, y: 100 }, 
-        data: { 
-          entity: {
-            name: 'Customer',
-            tableName: 'customers',
-            columns: [
-              { name: 'id', type: 'uuid', nullable: false, primaryKey: true },
-              { name: 'name', type: 'varchar', nullable: false, primaryKey: false },
-              { name: 'email', type: 'varchar', nullable: false, primaryKey: false },
-              { name: 'phone', type: 'varchar', nullable: true, primaryKey: false },
-            ],
-            relationships: [
-              { type: '1:N', to: 'Booking', field: 'customerId', description: 'Customer has many bookings' },
-            ],
-          }
-        } 
-      },
-      { 
-        id: 'Service', 
-        type: 'entityNode', 
-        position: { x: 700, y: 100 }, 
-        data: { 
-          entity: {
-            name: 'Service',
-            tableName: 'services',
-            columns: [
-              { name: 'id', type: 'uuid', nullable: false, primaryKey: true },
-              { name: 'name', type: 'varchar', nullable: false, primaryKey: false },
-              { name: 'description', type: 'text', nullable: true, primaryKey: false },
-              { name: 'price', type: 'decimal', nullable: false, primaryKey: false },
-              { name: 'duration', type: 'integer', nullable: false, primaryKey: false },
-            ],
-            relationships: [
-              { type: '1:N', to: 'Booking', field: 'serviceId', description: 'Service has many bookings' },
-            ],
-          }
-        } 
-      },
-    ],
-    edges: [
-      { id: 'e1', source: 'Booking', sourceHandle: 'source-1', target: 'Customer', targetHandle: 'target-1', label: 'N:1', type: 'smoothstep', animated: true },
-      { id: 'e2', source: 'Booking', sourceHandle: 'source-2', target: 'Service', targetHandle: 'target-1', label: 'N:1', type: 'smoothstep', animated: true },
-    ],
-  })
+  try {
+    return c.json(buildSchemaGraph())
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    log(`Failed to build schema graph: ${message}`)
+    return c.json({ error: 'Failed to build schema graph', message }, 500)
+  }
 })
 
 // ============================================
@@ -699,13 +766,6 @@ app.notFound((c) => {
   return c.json({ success: false, error: { code: 'NOT_FOUND' } }, 404)
 })
 
-// Embeddings rebuild on startup (non-blocking)
-buildAndCacheEmbeddings().then(() => {
-  log('Embeddings built: ' + JSON.stringify(getEmbeddingStats()))
-}).catch(err => {
-  log('Embeddings build failed (will retry on first search): ' + err.message)
-})
-
 // ============================================
 // Server
 // ============================================
@@ -717,6 +777,6 @@ serve({
   port: PORT
 }, (info) => {
   console.log('')
-  console.log(' 🚀 biz.ing API http://localhost:' + info.port)
+  console.log(' 🚀 bizing API http://localhost:' + info.port)
   console.log('')
 })

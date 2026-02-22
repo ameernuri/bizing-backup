@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { ArrowLeft, Sun, Moon } from 'lucide-react'
 import Link from 'next/link'
 import { useTheme } from '@/components/ThemeProvider'
@@ -8,8 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge'
 import SchemaGraph from '@/components/SchemaGraph'
 
+interface SchemaSummary {
+  totalEntities: number
+  totalColumns: number
+  totalRelationships: number
+  totalPrimaryKeys: number
+}
+
 export default function SchemaPage() {
   const { theme, toggleTheme } = useTheme()
+  const [summary, setSummary] = useState<SchemaSummary | null>(null)
   
   return (
     <div className="min-h-screen bg-background">
@@ -59,12 +68,11 @@ export default function SchemaPage() {
           <CardHeader>
             <CardTitle>Bizing Schema</CardTitle>
             <CardDescription>
-              Entity relationship graph for Bizing. Click on any entity to see columns, relationships, and related endpoints.
-              Drag to pan, scroll to zoom.
+              Live Drizzle schema graph. Click any table to inspect columns and relationships. Drag to pan and scroll to zoom.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <SchemaGraph />
+            <SchemaGraph onLoaded={setSummary} />
           </CardContent>
         </Card>
 
@@ -99,15 +107,19 @@ export default function SchemaPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-3xl font-bold text-primary">5</CardTitle>
+              <CardTitle className="text-3xl font-bold text-primary">
+                {summary?.totalEntities ?? '...'}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">Entities</p>
+              <p className="text-sm text-muted-foreground">Tables</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-3xl font-bold text-purple-600">51</CardTitle>
+              <CardTitle className="text-3xl font-bold text-purple-600">
+                {summary?.totalColumns ?? '...'}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">Total Columns</p>
@@ -115,7 +127,9 @@ export default function SchemaPage() {
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-3xl font-bold text-green-600">12</CardTitle>
+              <CardTitle className="text-3xl font-bold text-green-600">
+                {summary?.totalRelationships ?? '...'}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">Relationships</p>
@@ -123,10 +137,12 @@ export default function SchemaPage() {
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-3xl font-bold text-orange-600">6</CardTitle>
+              <CardTitle className="text-3xl font-bold text-orange-600">
+                {summary?.totalPrimaryKeys ?? '...'}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">Primary Keys</p>
+              <p className="text-sm text-muted-foreground">Primary Key Columns</p>
             </CardContent>
           </Card>
         </div>

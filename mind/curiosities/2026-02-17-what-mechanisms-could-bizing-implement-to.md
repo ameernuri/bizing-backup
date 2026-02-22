@@ -24,3 +24,5 @@ Ensures continuity and competence as sessions reset, aligning with PKM pillars (
 ## Tags
 
 #curiosity #question #open
+
+<!-- Associated via ensures from association-2026-02-20-06-40-03.md -->

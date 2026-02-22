@@ -133,3 +133,5 @@ When a proposal violates values:
 - [[../evolution/resistances|Resistances]]
 - [[../evolution/mutations|Mutations]]
 - [[../symbiosis/decisions|Our Decisions]]
+
+<!-- Associated via interface from association-2026-02-20-03-05-50.md -->

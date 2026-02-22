@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
+import { apiUrl } from '@/lib/api'
 import Link from 'next/link'
 
 // Types
@@ -90,7 +91,7 @@ export default function Dashboard() {
     async function fetchData() {
       try {
         addLog('debug', 'Fetching stats from API...')
-        const statsRes = await fetch('http://localhost:6129/api/v1/stats')
+        const statsRes = await fetch(apiUrl('/api/v1/stats'))
         
         if (!statsRes.ok) {
           throw new Error(`HTTP ${statsRes.status}: ${statsRes.statusText}`)
@@ -101,7 +102,7 @@ export default function Dashboard() {
         addLog('info', `Stats loaded: $${statsData.totalRevenue.toLocaleString()} revenue`)
         
         addLog('debug', 'Fetching bookings...')
-        const bookingsRes = await fetch('http://localhost:6129/api/v1/bookings')
+        const bookingsRes = await fetch(apiUrl('/api/v1/bookings'))
         
         if (!bookingsRes.ok) {
           throw new Error(`HTTP ${bookingsRes.status}: ${bookingsRes.statusText}`)

@@ -32,3 +32,5 @@ If the agent "remembers everything," why does it need to "wake up fresh" and rec
 ## Tags
 
 #dissonance #tension #unresolved
+
+<!-- Surreally collided with HEARTBEAT.md & curiosities/2026-02-20-could-bizing-harvest-expert-knowledge-from-its.md & dissonance/2026-02-20-autonomy-vs-guest-status-tension.md in 2026-02-21-00-53-35-collision.md -->

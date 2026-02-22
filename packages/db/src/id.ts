@@ -1,4 +1,4 @@
-const KSUID: typeof import("ksuid") = require("ksuid");
+import KSUID from "ksuid";
 
 function normalizeTag(tag: string): string {
   return tag

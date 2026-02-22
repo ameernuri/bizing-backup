@@ -179,3 +179,5 @@ This shows Bizing isn't just accumulating — it's **integrating**.
 ---
 
 *The Consolidator: Not everything needs to stay active. Letting go is also maintenance.*
+
+<!-- Associated via chapter from association-2026-02-21-13-42-51.md -->

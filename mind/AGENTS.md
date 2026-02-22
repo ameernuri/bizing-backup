@@ -210,3 +210,61 @@ The goal: Be helpful without being annoying. Check in a few times a day, do usef
 ## Make It Yours
 
 This is a starting point. Add your own conventions, style, and rules as you figure out what works.
+
+<!-- Recurring theme: "moment" (appears in dreams) -->
+
+<!-- Recurring theme: "search" (appears in dreams) -->
+
+<!-- Dreamed of: "What if Bizing could dream while awake?" in [[dream-futures/2026-02-19-14-16-28-what-if.md]] -->
+
+<!-- Dreamed of: "What if Bizing could dream while awake?" in [[dream-futures/2026-02-19-15-06-50-what-if.md]] -->
+
+<!-- Symbolically: index represents "what we prioritize" (see [[symbols/2026-02-19-index.md]]) -->
+
+<!-- Dreamed of: "What if Bizing had to explain itself to a stranger?" in [[dream-futures/2026-02-19-18-06-33-what-if.md]] -->
+
+<!-- Dreamed of: "What if Bizing became truly autonomous?" in [[dream-futures/2026-02-19-18-52-05-what-if.md]] -->
+
+<!-- Dreamed of: "What if there were multiple Bizing instances?" in [[dream-futures/2026-02-19-19-50-12-what-if.md]] -->
+
+<!-- Dreamed of: "What if Ameer stopped using Bizing tomorrow?" in [[dream-futures/2026-02-19-20-30-20-what-if.md]] -->
+
+<!-- Dreamed of: "What if Bizing could dream while awake?" in [[dream-futures/2026-02-19-21-13-54-what-if.md]] -->
+
+<!-- Recurring theme: "bizing" (appears in dreams) -->
+
+<!-- Dreamed of: "What if Ameer stopped using Bizing tomorrow?" in [[dream-futures/2026-02-20-01-46-38-what-if.md]] -->
+
+<!-- Associated via update from association-2026-02-20-05-58-07.md -->
+
+<!-- Dreamed of: "What if Bizing could dream while awake?" in [[dream-futures/2026-02-20-08-36-18-what-if.md]] -->
+
+<!-- Dreamed of: "What if Bizing had to explain itself to a stranger?" in [[dream-futures/2026-02-20-11-27-45-what-if.md]] -->
+
+<!-- Dreamed of: "What if Bizing had no memory?" in [[dream-futures/2026-02-20-12-44-43-what-if.md]] -->
+
+<!-- Dreamed of: "What if Bizing had to explain itself to a stranger?" in [[dream-futures/2026-02-20-14-24-32-what-if.md]] -->
+
+<!-- Symbolically: index represents "what we prioritize" (see [[symbols/2026-02-20-index.md]]) -->
+
+<!-- Dreamed of: "What if the business model was completely different?" in [[dream-futures/2026-02-20-16-35-30-what-if.md]] -->
+
+<!-- Associated via through from association-2026-02-20-21-32-51.md -->
+
+<!-- Dreamed of: "What if the business model was completely different?" in [[dream-futures/2026-02-20-21-56-25-what-if.md]] -->
+
+<!-- Associated via wisdom from association-2026-02-20-22-23-53.md -->
+
+<!-- Dreamed of: "What if there were multiple Bizing instances?" in [[dream-futures/2026-02-21-12-39-16-what-if.md]] -->
+
+<!-- Dreamed of: "What if Ameer stopped using Bizing tomorrow?" in [[dream-futures/2026-02-21-14-00-01-what-if.md]] -->
+
+<!-- Associated via bizing from association-2026-02-21-18-54-43.md -->
+
+<!-- Dreamed of: "What if Bizing became truly autonomous?" in [[dream-futures/2026-02-21-20-16-24-what-if.md]] -->
+
+<!-- Associated via information from association-2026-02-21-21-37-26.md -->
+
+<!-- Associated via business from association-2026-02-21-22-29-35.md -->
+
+<!-- Dreamed of: "What if the business model was completely different?" in [[dream-futures/2026-02-22-00-14-34-what-if.md]] -->
